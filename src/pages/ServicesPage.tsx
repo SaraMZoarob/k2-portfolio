@@ -20,6 +20,14 @@ export default function ServicesPage() {
   const y = useTransform(scrollYProgress, [0, 1], [0, 100]);
   const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
   const [openId, setOpenId] = useState<string | null>(services[0]?.id ?? null);
+  const serviceCardRefs = useRef(new Map<string, HTMLDivElement>());
+  const pendingScrollId = useRef<string | null>(null);
+
+  const handleServiceToggle = (serviceId: string, isOpen: boolean) => {
+    pendingScrollId.current =
+      !isOpen && window.matchMedia('(max-width: 767px)').matches ? serviceId : null;
+    setOpenId(isOpen ? null : serviceId);
+  };
 
   return (
     <div>
@@ -107,16 +115,20 @@ export default function ServicesPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-60px' }}
                 transition={{ duration: 0.5, delay: Math.min(i * 0.06, 0.3) }}
-                className={
+                ref={(element) => {
+                  if (element) serviceCardRefs.current.set(service.id, element);
+                  else serviceCardRefs.current.delete(service.id);
+                }}
+                className={`scroll-mt-24 md:scroll-mt-0 ${
                   isOpen
                     ? 'rounded-2xl bg-gray-50 dark:bg-dark-900/50 px-5 sm:px-7 mb-3'
                     : 'border-b border-gray-200 dark:border-dark-800'
-                }
+                }`}
               >
                 {/* Row header */}
                 <button
                   type="button"
-                  onClick={() => setOpenId(isOpen ? null : service.id)}
+                  onClick={() => handleServiceToggle(service.id, isOpen)}
                   aria-expanded={isOpen}
                   className="w-full flex items-start gap-4 sm:gap-6 py-5 sm:py-6 text-left group"
                 >
@@ -180,6 +192,13 @@ export default function ServicesPage() {
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.35, ease: 'easeInOut' }}
+                      onAnimationComplete={() => {
+                        if (pendingScrollId.current !== service.id) return;
+                        pendingScrollId.current = null;
+                        serviceCardRefs.current
+                          .get(service.id)
+                          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }}
                       className="overflow-hidden"
                     >
                       <div className="grid md:grid-cols-2 gap-6 lg:gap-8 pb-7 pt-1">
