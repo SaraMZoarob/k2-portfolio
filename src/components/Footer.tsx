@@ -36,9 +36,9 @@ export default function Footer() {
           <div className="lg:col-span-2">
             <Link to="/" className="flex items-center gap-2 mb-6">
               <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
-                <span className="text-dark-900 font-display font-bold text-sm">o</span>
+                <span className="text-dark-900 font-display font-bold text-sm">K</span>
               </div>
-              <span className="font-display font-bold text-xl">oxstudio</span>
+              <span className="font-display font-bold text-xl">KSquared</span>
             </Link>
             <p className="text-dark-400 max-w-sm leading-relaxed mb-6">
               We craft digital experiences that merge art with technology. From brand identity to interactive design, we bring your vision to life.
@@ -94,7 +94,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-dark-800">
           <p className="text-dark-500 text-sm">
-            © 2025 oxstudio. All rights reserved.
+            © 2025 KSquared. All rights reserved.
           </p>
           <button
             onClick={scrollToTop}

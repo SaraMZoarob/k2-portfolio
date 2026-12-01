@@ -10,7 +10,7 @@ export interface Testimonial {
 export const testimonials: Testimonial[] = [
   {
     id: '1',
-    quote: 'Working with oxstudio was transformative. They didn\'t just design our brand — they captured our soul. The attention to detail and creative vision exceeded every expectation.',
+    quote: 'Working with KSquared was transformative. They didn\'t just design our brand — they captured our soul. The attention to detail and creative vision exceeded every expectation.',
     author: 'Sarah Chen',
     role: 'CEO',
     company: 'Elevate Financial',
@@ -42,7 +42,7 @@ export const testimonials: Testimonial[] = [
   },
   {
     id: '5',
-    quote: 'oxstudio brought our game characters to life in ways we couldn\'t have imagined. Their illustrations became the face of our brand.',
+    quote: 'KSquared brought our game characters to life in ways we couldn\'t have imagined. Their illustrations became the face of our brand.',
     author: 'Yuki Tanaka',
     role: 'Art Director',
     company: 'Velvet Games',

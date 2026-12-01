@@ -45,10 +45,10 @@ export default function Navbar() {
             {/* Logo */}
             <Link to="/" className="flex items-center gap-2 group">
               <div className="w-8 h-8 bg-dark-900 dark:bg-white rounded-lg flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
-                <span className="text-white dark:text-dark-900 font-display font-bold text-sm">o</span>
+                <span className="text-white dark:text-dark-900 font-display font-bold text-sm">K</span>
               </div>
               <span className="font-display font-bold text-xl text-dark-900 dark:text-white">
-                oxstudio
+                KSquared
               </span>
             </Link>
 

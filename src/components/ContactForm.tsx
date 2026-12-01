@@ -59,7 +59,7 @@ export default function ContactForm() {
               className="space-y-6"
             >
               {[
-                { icon: <Mail size={20} />, label: 'Email', value: 'hello@oxstudio.com' },
+                { icon: <Mail size={20} />, label: 'Email', value: 'ksquared@gmail.com' },
                 { icon: <Phone size={20} />, label: 'Phone', value: '+1 (555) 123-4567' },
                 { icon: <MapPin size={20} />, label: 'Location', value: 'San Francisco, CA' },
               ].map((item, i) => (

@@ -1,4 +1,4 @@
-# oxstudio — Creative Video Studio
+# KSquared — Creative Video Studio
 
 A modern, video-focused portfolio website for a creative studio, built with React, TypeScript, Tailwind CSS, and Framer Motion.
 

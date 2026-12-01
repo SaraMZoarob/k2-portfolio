@@ -44,7 +44,7 @@ export default function About() {
             transition={{ duration: 0.8, delay: 0.3 }}
             className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl xl:text-7xl text-white leading-[1.1] mb-6"
           >
-            About oxstudio story
+            About the KSquared story
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
