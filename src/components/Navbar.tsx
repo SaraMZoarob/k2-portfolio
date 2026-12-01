@@ -28,6 +28,16 @@ export default function Navbar() {
     setMobileOpen(false);
   }, [location]);
 
+  const handleContactClick = (e: React.MouseEvent) => {
+    setMobileOpen(false);
+    if (location.pathname === '/' && location.hash === '#contact') {
+      e.preventDefault();
+      document
+        .getElementById('contact')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
     <>
       <motion.nav
@@ -137,9 +147,10 @@ export default function Navbar() {
               {/* CTA Button */}
               <Link
                 to="/#contact"
+                onClick={handleContactClick}
                 className="hidden md:inline-flex px-5 py-2.5 bg-dark-900 dark:bg-white text-white dark:text-dark-900 rounded-full text-sm font-semibold hover:bg-dark-800 dark:hover:bg-dark-100 transition-all duration-300 hover:shadow-lg hover:shadow-dark-900/20"
               >
-                Sign up
+                Contact Us
               </Link>
 
               {/* Mobile Menu Button */}
@@ -189,9 +200,10 @@ export default function Navbar() {
               >
                 <Link
                   to="/#contact"
+                  onClick={handleContactClick}
                   className="inline-flex px-8 py-3 bg-dark-900 dark:bg-white text-white dark:text-dark-900 rounded-full text-lg font-semibold"
                 >
-                  Sign up
+                  Contact Us
                 </Link>
               </motion.div>
             </div>
