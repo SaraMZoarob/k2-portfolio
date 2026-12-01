@@ -59,7 +59,7 @@ export default function Testimonials() {
 
         {/* Slider */}
         <div className="relative max-w-4xl mx-auto">
-          <div className="relative min-h-[320px]">
+          <motion.div layout className="relative">
             <AnimatePresence custom={direction} mode="wait">
               <motion.div
                 key={current}
@@ -69,9 +69,9 @@ export default function Testimonials() {
                 animate="center"
                 exit="exit"
                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-0"
+                className="w-full"
               >
-                <div className="text-center px-8 md:px-16">
+                <div className="text-center px-4 sm:px-8 md:px-16">
                   {/* Quote Icon */}
                   <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-dark-100 dark:bg-dark-800 mb-8">
                     <Quote size={24} className="text-dark-400 dark:text-dark-500" />
@@ -109,7 +109,7 @@ export default function Testimonials() {
                 </div>
               </motion.div>
             </AnimatePresence>
-          </div>
+          </motion.div>
 
           {/* Navigation */}
           <div className="flex items-center justify-center gap-4 mt-8">
