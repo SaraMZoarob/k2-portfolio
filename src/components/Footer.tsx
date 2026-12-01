@@ -1,0 +1,110 @@
+import { Link } from 'react-router-dom';
+import { ArrowUp, Github, Twitter, Linkedin, Instagram } from 'lucide-react';
+
+const footerLinks = {
+  company: [
+    { label: 'About Us', path: '/about' },
+    { label: 'Services', path: '/services' },
+    { label: 'Work', path: '/work' },
+    { label: 'Contact', path: '/#contact' },
+  ],
+  services: [
+    { label: 'UI/UX Design', path: '/services' },
+    { label: 'Branding', path: '/services' },
+    { label: 'Development', path: '/services' },
+    { label: 'Motion Design', path: '/services' },
+  ],
+};
+
+const socials = [
+  { icon: <Twitter size={18} />, href: '#', label: 'Twitter' },
+  { icon: <Instagram size={18} />, href: '#', label: 'Instagram' },
+  { icon: <Linkedin size={18} />, href: '#', label: 'LinkedIn' },
+  { icon: <Github size={18} />, href: '#', label: 'GitHub' },
+];
+
+export default function Footer() {
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <footer className="bg-dark-950 text-white">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8 py-16">
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+          {/* Brand */}
+          <div className="lg:col-span-2">
+            <Link to="/" className="flex items-center gap-2 mb-6">
+              <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
+                <span className="text-dark-900 font-display font-bold text-sm">o</span>
+              </div>
+              <span className="font-display font-bold text-xl">oxstudio</span>
+            </Link>
+            <p className="text-dark-400 max-w-sm leading-relaxed mb-6">
+              We craft digital experiences that merge art with technology. From brand identity to interactive design, we bring your vision to life.
+            </p>
+            <div className="flex gap-3">
+              {socials.map((social) => (
+                <a
+                  key={social.label}
+                  href={social.href}
+                  aria-label={social.label}
+                  className="w-10 h-10 rounded-full bg-dark-800 flex items-center justify-center text-dark-400 hover:bg-white hover:text-dark-900 transition-all duration-300"
+                >
+                  {social.icon}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Links */}
+          <div>
+            <h4 className="font-display font-semibold mb-6">Company</h4>
+            <ul className="space-y-3">
+              {footerLinks.company.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    to={link.path}
+                    className="text-dark-400 hover:text-white transition-colors duration-300 text-sm"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-display font-semibold mb-6">Services</h4>
+            <ul className="space-y-3">
+              {footerLinks.services.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    to={link.path}
+                    className="text-dark-400 hover:text-white transition-colors duration-300 text-sm"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* Bottom Bar */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-dark-800">
+          <p className="text-dark-500 text-sm">
+            © 2025 oxstudio. All rights reserved.
+          </p>
+          <button
+            onClick={scrollToTop}
+            className="w-10 h-10 rounded-full bg-dark-800 flex items-center justify-center text-dark-400 hover:bg-white hover:text-dark-900 transition-all duration-300"
+            aria-label="Scroll to top"
+          >
+            <ArrowUp size={18} />
+          </button>
+        </div>
+      </div>
+    </footer>
+  );
+}
