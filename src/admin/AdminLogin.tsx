@@ -86,7 +86,10 @@ export default function AdminLogin() {
       const { error: signInError } = await getSupabaseClient().auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/admin/dashboard`,
+          redirectTo: new URL(
+            `${import.meta.env.BASE_URL}admin/dashboard`,
+            window.location.origin
+          ).toString(),
           queryParams: {
             prompt: 'select_account',
           },
