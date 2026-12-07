@@ -1,15 +1,16 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Play, ArrowRight, Clock } from 'lucide-react';
-import { portfolioProjects } from '../data/portfolio';
+import { useContentStore } from '../store/useContentStore';
 
 /* The two selected projects shown on the landing page — the first
-   `featured: true` entries in `src/data/portfolio.ts`. */
-const featuredProjects = portfolioProjects
-  .filter((project) => project.featured)
-  .slice(0, 2);
+   `featured: true` entries (managed from /admin/dashboard/work). */
 
 export default function FeaturedWork() {
+  const featuredProjects = useContentStore((s) => s.projects)
+    .filter((project) => project.featured)
+    .slice(0, 2);
+
   return (
     <section className="py-24 bg-gray-50 dark:bg-dark-950">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">

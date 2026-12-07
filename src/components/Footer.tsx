@@ -7,6 +7,7 @@ const footerLinks = {
     { label: 'Services', path: '/services' },
     { label: 'Work', path: '/work' },
     { label: 'Contact', path: '/#contact' },
+    { label: 'Admin', path: '/admin' },
   ],
   services: [
     { label: 'UI/UX Design', path: '/services' },

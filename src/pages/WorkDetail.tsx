@@ -3,13 +3,15 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
 import { ArrowLeft, ArrowRight, Play, Clock } from 'lucide-react';
 import {
-  portfolioProjects,
   type MediaVideo,
 } from '../data/portfolio';
+import { useContentStore } from '../store/useContentStore';
 
 export default function WorkDetail() {
   const { id } = useParams<{ id: string }>();
-  const project = portfolioProjects.find((p) => p.id === id);
+  // Projects are managed from /admin/dashboard/work
+  const projects = useContentStore((s) => s.projects);
+  const project = projects.find((p) => p.id === id);
 
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -40,10 +42,10 @@ export default function WorkDetail() {
     );
   }
 
-  const currentIndex = portfolioProjects.findIndex((p) => p.id === id);
-  const nextProject = portfolioProjects[(currentIndex + 1) % portfolioProjects.length];
+  const currentIndex = projects.findIndex((p) => p.id === id);
+  const nextProject = projects[(currentIndex + 1) % projects.length];
   const prevProject =
-    portfolioProjects[(currentIndex - 1 + portfolioProjects.length) % portfolioProjects.length];
+    projects[(currentIndex - 1 + projects.length) % projects.length];
 
   const [mainVideo, ...moreVideos] = project.videos;
 
