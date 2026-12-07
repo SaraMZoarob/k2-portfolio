@@ -39,36 +39,43 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const navigate = useNavigate();
   const { resetContent } = useContentStore();
   const { isDark, toggle } = useThemeStore();
-  const [authError, setAuthError] = useState('');
+  const [actionError, setActionError] = useState('');
   const [signingOut, setSigningOut] = useState(false);
 
-  const handleReset = () => {
+  const handleReset = async () => {
     if (
       window.confirm(
         'Reset all content (home, about, services, work) back to the original placeholder data?'
       )
     ) {
-      resetContent();
-      navigate('/admin/dashboard');
+      setActionError('');
+      try {
+        await resetContent();
+        navigate('/admin/dashboard');
+      } catch (error) {
+        setActionError(
+          error instanceof Error ? error.message : 'Unable to reset site content.'
+        );
+      }
     }
     onNavigate?.();
   };
 
   const handleSignOut = async () => {
-    setAuthError('');
+    setActionError('');
     setSigningOut(true);
 
     try {
       const { error } = await getSupabaseClient().auth.signOut();
       if (error) {
-        setAuthError(error.message);
+        setActionError(error.message);
         return;
       }
 
       navigate('/admin/login', { replace: true });
       onNavigate?.();
     } catch (signOutError) {
-      setAuthError(
+      setActionError(
         signOutError instanceof Error
           ? signOutError.message
           : 'Unable to sign out.'
@@ -150,9 +157,9 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           {isDark ? <Sun size={16} /> : <Moon size={16} />}
           {isDark ? 'Light mode' : 'Dark mode'}
         </button>
-        {authError && (
+        {actionError && (
           <p role="alert" className="px-4 py-2 text-xs text-red-300">
-            {authError}
+            {actionError}
           </p>
         )}
         <button

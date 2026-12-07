@@ -320,6 +320,7 @@ export default function AdminWork() {
   const [isNew, setIsNew] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState('');
 
   const startNew = () => {
     setEditing(blankProject());
@@ -347,17 +348,24 @@ export default function AdminWork() {
     return Object.keys(next).length === 0;
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (!editing || !validate()) return;
     const existing = projects.find((p) => p.id === editing.id);
-    saveProject(draftToProject(editing, existing));
+    await saveProject(draftToProject(editing, existing));
     cancel();
   };
 
-  const confirmDelete = (id: string) => {
+  const confirmDelete = async (id: string) => {
     if (deleteId === id) {
-      removeProject(id);
-      setDeleteId(null);
+      setActionError('');
+      try {
+        await removeProject(id);
+        setDeleteId(null);
+      } catch (error) {
+        setActionError(
+          error instanceof Error ? error.message : 'Unable to delete the project.'
+        );
+      }
     } else {
       setDeleteId(id);
       window.setTimeout(() => setDeleteId(null), 3000);
@@ -457,7 +465,7 @@ export default function AdminWork() {
                       variant="danger"
                       className="!py-2 text-xs min-w-[92px]"
                       icon={<Trash2 size={13} />}
-                      onClick={() => confirmDelete(project.id)}
+                      onClick={() => void confirmDelete(project.id)}
                     >
                       {deleteId === project.id ? 'Confirm?' : 'Delete'}
                     </Button>
@@ -724,7 +732,7 @@ export default function AdminWork() {
           <Button
             variant="danger"
             icon={<Trash2 size={15} />}
-            onClick={() => confirmDelete(editing.id)}
+            onClick={() => void confirmDelete(editing.id)}
           >
             {deleteId === editing.id ? 'Click again to confirm' : 'Delete Project'}
           </Button>
@@ -747,6 +755,12 @@ export default function AdminWork() {
           )
         }
       />
+
+      {actionError && (
+        <p role="alert" className="mb-5 text-sm text-red-500">
+          {actionError}
+        </p>
+      )}
 
       <ViewSwap showEditor={!!editing} listView={listView} editorView={editorView} />
     </div>

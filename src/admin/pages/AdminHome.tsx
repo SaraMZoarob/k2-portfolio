@@ -23,16 +23,24 @@ import {
 export default function AdminHome() {
   const { homeCover, setHomeCover } = useContentStore();
   const [draft, setDraft] = useState(homeCover);
+  const [resetError, setResetError] = useState('');
 
   const dirty = draft !== homeCover;
 
   const handleSave = () => {
-    setHomeCover(draft.trim() || DEFAULT_HOME_COVER);
+    return setHomeCover(draft.trim() || DEFAULT_HOME_COVER);
   };
 
-  const handleReset = () => {
-    setDraft(DEFAULT_HOME_COVER);
-    setHomeCover(DEFAULT_HOME_COVER);
+  const handleReset = async () => {
+    setResetError('');
+    try {
+      await setHomeCover(DEFAULT_HOME_COVER);
+      setDraft(DEFAULT_HOME_COVER);
+    } catch (error) {
+      setResetError(
+        error instanceof Error ? error.message : 'Unable to restore the default image.'
+      );
+    }
   };
 
   return (
@@ -109,6 +117,11 @@ export default function AdminHome() {
               </span>
             )}
           </div>
+          {resetError && (
+            <p role="alert" className="mt-3 text-sm text-red-500">
+              {resetError}
+            </p>
+          )}
         </Card>
       </motion.div>
     </div>

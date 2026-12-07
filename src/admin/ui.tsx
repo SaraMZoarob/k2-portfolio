@@ -78,47 +78,70 @@ export function SaveButton({
   savedLabel = 'Saved',
   disabled,
 }: {
-  onSave: () => void;
+  onSave: () => void | Promise<void>;
   label?: string;
   savedLabel?: string;
   disabled?: boolean;
 }) {
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
-  const handle = () => {
-    onSave();
-    setSaved(true);
-    window.setTimeout(() => setSaved(false), 1600);
+  const handle = async () => {
+    setError('');
+    setSaving(true);
+    try {
+      await onSave();
+      setSaved(true);
+      window.setTimeout(() => setSaved(false), 1600);
+    } catch (saveError) {
+      setError(
+        saveError instanceof Error ? saveError.message : 'Unable to save changes.'
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <Button onClick={handle} disabled={disabled} className="min-w-[150px]">
-      <AnimatePresence mode="wait" initial={false}>
-        {saved ? (
-          <motion.span
-            key="saved"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2 }}
-            className="inline-flex items-center gap-1.5 text-accent-dark dark:text-accent"
-          >
-            <Check size={15} strokeWidth={3} />
-            {savedLabel}
-          </motion.span>
-        ) : (
-          <motion.span
-            key="label"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2 }}
-          >
-            {label}
-          </motion.span>
-        )}
-      </AnimatePresence>
-    </Button>
+    <div>
+      <Button
+        onClick={handle}
+        disabled={disabled || saving}
+        className="min-w-[150px]"
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          {saved ? (
+            <motion.span
+              key="saved"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2 }}
+              className="inline-flex items-center gap-1.5 text-accent-dark dark:text-accent"
+            >
+              <Check size={15} strokeWidth={3} />
+              {savedLabel}
+            </motion.span>
+          ) : (
+            <motion.span
+              key="label"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2 }}
+            >
+              {saving ? 'Saving…' : label}
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </Button>
+      {error && (
+        <p role="alert" className="mt-2 max-w-sm text-xs text-red-500">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 

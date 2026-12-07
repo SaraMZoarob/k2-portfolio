@@ -23,16 +23,24 @@ import {
 export default function AdminAbout() {
   const { aboutPhoto, setAboutPhoto } = useContentStore();
   const [draft, setDraft] = useState(aboutPhoto);
+  const [resetError, setResetError] = useState('');
 
   const dirty = draft !== aboutPhoto;
 
   const handleSave = () => {
-    setAboutPhoto(draft.trim() || DEFAULT_ABOUT_PHOTO);
+    return setAboutPhoto(draft.trim() || DEFAULT_ABOUT_PHOTO);
   };
 
-  const handleReset = () => {
-    setDraft(DEFAULT_ABOUT_PHOTO);
-    setAboutPhoto(DEFAULT_ABOUT_PHOTO);
+  const handleReset = async () => {
+    setResetError('');
+    try {
+      await setAboutPhoto(DEFAULT_ABOUT_PHOTO);
+      setDraft(DEFAULT_ABOUT_PHOTO);
+    } catch (error) {
+      setResetError(
+        error instanceof Error ? error.message : 'Unable to restore the default image.'
+      );
+    }
   };
 
   return (
@@ -107,6 +115,11 @@ export default function AdminAbout() {
               </span>
             )}
           </div>
+          {resetError && (
+            <p role="alert" className="mt-3 text-sm text-red-500">
+              {resetError}
+            </p>
+          )}
         </Card>
       </motion.div>
     </div>

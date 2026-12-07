@@ -4,20 +4,7 @@ import {
   type PortfolioProject,
 } from '../data/portfolio';
 import { services as seedServices, type Service } from '../data/services';
-
-/**
- * ─────────────────────────────────────────────────────────────────────
- *  CONTENT STORE  (admin-managed site content)
- * ─────────────────────────────────────────────────────────────────────
- *  Single source of truth for everything the /admin dashboard manages:
- *  the home cover photo, the About photo, services, and work projects.
- *  Seeded from the static data files so the site renders identically
- *  until something is edited.
- *
- *  Edits persist to localStorage so they survive reloads — a temporary
- *  stand-in until the real API/database backend is added.
- * ─────────────────────────────────────────────────────────────────────
- */
+import { getSupabaseClient } from '../lib/supabase';
 
 /** Homepage hero cover photo (mic studio shot). */
 export const DEFAULT_HOME_COVER =
@@ -31,6 +18,36 @@ export const DEFAULT_ABOUT_PHOTO =
 export const DEFAULT_PROJECT_THUMBNAIL =
   'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=1200&h=750&fit=crop';
 
+const CONTENT_ROW_ID = 'portfolio';
+const LEGACY_STORAGE_KEY = 'oxstudio-content';
+
+export interface PersistedContent {
+  homeCover: string;
+  aboutPhoto: string;
+  services: Service[];
+  projects: PortfolioProject[];
+}
+
+interface ContentState extends PersistedContent {
+  isHydrated: boolean;
+  setHomeCover: (url: string) => Promise<void>;
+  setAboutPhoto: (url: string) => Promise<void>;
+  saveService: (service: Service) => Promise<void>;
+  removeService: (id: string) => Promise<void>;
+  saveProject: (project: PortfolioProject) => Promise<void>;
+  removeProject: (id: string) => Promise<void>;
+  resetContent: () => Promise<void>;
+}
+
+function defaultContent(): PersistedContent {
+  return {
+    homeCover: DEFAULT_HOME_COVER,
+    aboutPhoto: DEFAULT_ABOUT_PHOTO,
+    services: [...seedServices],
+    projects: [...portfolioProjects],
+  };
+}
+
 /** Generate a URL-safe unique id from a title (plus a short suffix). */
 export function slugId(title: string): string {
   const slug = title
@@ -41,120 +58,184 @@ export function slugId(title: string): string {
   return `${slug}-${Date.now().toString(36)}`;
 }
 
-interface ContentState {
-  /** Home hero cover photo URL. */
-  homeCover: string;
-  /** About page person/team photo URL. */
-  aboutPhoto: string;
-  services: Service[];
-  projects: PortfolioProject[];
-
-  setHomeCover: (url: string) => void;
-  setAboutPhoto: (url: string) => void;
-  /** Insert or update a service by id. */
-  saveService: (service: Service) => void;
-  removeService: (id: string) => void;
-  /** Insert or update a project by id. */
-  saveProject: (project: PortfolioProject) => void;
-  removeProject: (id: string) => void;
-  /** Restore everything to the seeded placeholder content. */
-  resetContent: () => void;
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/* ── localStorage persistence ────────────────────────────────────────
- * Explicit load/save (instead of the persist middleware) so writes are
- * straightforward to reason about. Failures are swallowed — storage is
- * a progressive enhancement over the seeded placeholder data.        */
+function normalizeContent(value: unknown): PersistedContent {
+  if (!isRecord(value)) {
+    throw new Error('Supabase returned invalid site content.');
+  }
 
-const STORAGE_KEY = 'oxstudio-content';
+  const defaults = defaultContent();
+  return {
+    homeCover:
+      typeof value.homeCover === 'string' ? value.homeCover : defaults.homeCover,
+    aboutPhoto:
+      typeof value.aboutPhoto === 'string' ? value.aboutPhoto : defaults.aboutPhoto,
+    services: Array.isArray(value.services)
+      ? (value.services as Service[])
+      : defaults.services,
+    projects: Array.isArray(value.projects)
+      ? (value.projects as PortfolioProject[])
+      : defaults.projects,
+  };
+}
 
-type PersistedContent = Pick<
-  ContentState,
-  'homeCover' | 'aboutPhoto' | 'services' | 'projects'
->;
-
-function loadPersisted(): Partial<PersistedContent> | undefined {
+function readLegacyContent(): PersistedContent | undefined {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return undefined;
-    const parsed = JSON.parse(raw) as Partial<PersistedContent>;
-    if (!parsed || typeof parsed !== 'object') return undefined;
-    // Guard against corrupt/partial data — fall back to seeds per field.
-    return {
-      homeCover: typeof parsed.homeCover === 'string' ? parsed.homeCover : undefined,
-      aboutPhoto: typeof parsed.aboutPhoto === 'string' ? parsed.aboutPhoto : undefined,
-      services: Array.isArray(parsed.services) ? parsed.services : undefined,
-      projects: Array.isArray(parsed.projects) ? parsed.projects : undefined,
-    };
+    return normalizeContent(JSON.parse(raw) as unknown);
   } catch {
     return undefined;
   }
 }
 
-function savePersisted(state: PersistedContent) {
-  try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        homeCover: state.homeCover,
-        aboutPhoto: state.aboutPhoto,
-        services: state.services,
-        projects: state.projects,
-      })
+async function writeSharedContent(content: PersistedContent): Promise<void> {
+  const { error } = await getSupabaseClient()
+    .from('site_content')
+    .upsert(
+      {
+        id: CONTENT_ROW_ID,
+        content,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'id' }
     );
-  } catch {
-    /* quota or private mode — ignore */
+
+  if (error) {
+    throw new Error(`Unable to save shared site content: ${error.message}`);
   }
 }
 
-const initial = loadPersisted();
+export const useContentStore = create<ContentState>((set, get) => {
+  const commit = async (content: PersistedContent) => {
+    await writeSharedContent(content);
+    set(content);
+  };
 
-export const useContentStore = create<ContentState>((set) => ({
-  homeCover: initial?.homeCover ?? DEFAULT_HOME_COVER,
-  aboutPhoto: initial?.aboutPhoto ?? DEFAULT_ABOUT_PHOTO,
-  services: initial?.services ?? [...seedServices],
-  projects: initial?.projects ?? [...portfolioProjects],
+  return {
+    ...defaultContent(),
+    isHydrated: false,
 
-  setHomeCover: (url) => set({ homeCover: url }),
-  setAboutPhoto: (url) => set({ aboutPhoto: url }),
+    setHomeCover: async (url) => {
+      const state = get();
+      await commit({
+        homeCover: url,
+        aboutPhoto: state.aboutPhoto,
+        services: state.services,
+        projects: state.projects,
+      });
+    },
 
-  saveService: (service) =>
-    set((state) => ({
-      services: state.services.some((s) => s.id === service.id)
-        ? state.services.map((s) => (s.id === service.id ? service : s))
-        : [...state.services, service],
-    })),
+    setAboutPhoto: async (url) => {
+      const state = get();
+      await commit({
+        homeCover: state.homeCover,
+        aboutPhoto: url,
+        services: state.services,
+        projects: state.projects,
+      });
+    },
 
-  removeService: (id) =>
-    set((state) => ({ services: state.services.filter((s) => s.id !== id) })),
+    saveService: async (service) => {
+      const state = get();
+      await commit({
+        homeCover: state.homeCover,
+        aboutPhoto: state.aboutPhoto,
+        services: state.services.some((item) => item.id === service.id)
+          ? state.services.map((item) => (item.id === service.id ? service : item))
+          : [...state.services, service],
+        projects: state.projects,
+      });
+    },
 
-  saveProject: (project) =>
-    set((state) => ({
-      projects: state.projects.some((p) => p.id === project.id)
-        ? state.projects.map((p) => (p.id === project.id ? project : p))
-        : [...state.projects, project],
-    })),
+    removeService: async (id) => {
+      const state = get();
+      await commit({
+        homeCover: state.homeCover,
+        aboutPhoto: state.aboutPhoto,
+        services: state.services.filter((service) => service.id !== id),
+        projects: state.projects,
+      });
+    },
 
-  removeProject: (id) =>
-    set((state) => ({ projects: state.projects.filter((p) => p.id !== id) })),
+    saveProject: async (project) => {
+      const state = get();
+      await commit({
+        homeCover: state.homeCover,
+        aboutPhoto: state.aboutPhoto,
+        services: state.services,
+        projects: state.projects.some((item) => item.id === project.id)
+          ? state.projects.map((item) => (item.id === project.id ? project : item))
+          : [...state.projects, project],
+      });
+    },
 
-  resetContent: () =>
-    set({
-      homeCover: DEFAULT_HOME_COVER,
-      aboutPhoto: DEFAULT_ABOUT_PHOTO,
-      services: [...seedServices],
-      projects: [...portfolioProjects],
-    }),
-}));
+    removeProject: async (id) => {
+      const state = get();
+      await commit({
+        homeCover: state.homeCover,
+        aboutPhoto: state.aboutPhoto,
+        services: state.services,
+        projects: state.projects.filter((project) => project.id !== id),
+      });
+    },
 
-/* Persist every content change (actions above only touch content fields). */
-useContentStore.subscribe((state, prev) => {
-  if (
-    state.homeCover !== prev.homeCover ||
-    state.aboutPhoto !== prev.aboutPhoto ||
-    state.services !== prev.services ||
-    state.projects !== prev.projects
-  ) {
-    savePersisted(state);
-  }
+    resetContent: async () => {
+      await commit(defaultContent());
+    },
+  };
 });
+
+let initialization: Promise<void> | undefined;
+
+async function loadSharedContent(): Promise<void> {
+  const supabase = getSupabaseClient();
+  const {
+    data: { session },
+    error: sessionError,
+  } = await supabase.auth.getSession();
+
+  if (sessionError) {
+    throw new Error(`Unable to check admin session: ${sessionError.message}`);
+  }
+
+  const { data, error } = await supabase
+    .from('site_content')
+    .select('content')
+    .eq('id', CONTENT_ROW_ID)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Unable to load shared site content: ${error.message}`);
+  }
+
+  if (data) {
+    useContentStore.setState({
+      ...normalizeContent(data.content),
+      isHydrated: true,
+    });
+    return;
+  }
+
+  const content = session ? readLegacyContent() ?? defaultContent() : defaultContent();
+
+  if (session) {
+    await writeSharedContent(content);
+  }
+
+  useContentStore.setState({ ...content, isHydrated: true });
+}
+
+export function initializeSharedContent(): Promise<void> {
+  if (!initialization) {
+    initialization = loadSharedContent().catch((error: unknown) => {
+      initialization = undefined;
+      throw error;
+    });
+  }
+
+  return initialization;
+}

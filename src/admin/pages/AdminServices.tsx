@@ -45,6 +45,7 @@ export default function AdminServices() {
   const [isNew, setIsNew] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState('');
 
   const startNew = () => {
     setEditing(blankService());
@@ -71,9 +72,9 @@ export default function AdminServices() {
     return Object.keys(next).length === 0;
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (!editing || !validate()) return;
-    saveService({
+    await saveService({
       ...editing,
       title: editing.title.trim(),
       description: editing.description.trim(),
@@ -85,10 +86,17 @@ export default function AdminServices() {
     cancel();
   };
 
-  const confirmDelete = (id: string) => {
+  const confirmDelete = async (id: string) => {
     if (deleteId === id) {
-      removeService(id);
-      setDeleteId(null);
+      setActionError('');
+      try {
+        await removeService(id);
+        setDeleteId(null);
+      } catch (error) {
+        setActionError(
+          error instanceof Error ? error.message : 'Unable to delete the service.'
+        );
+      }
     } else {
       setDeleteId(id);
       window.setTimeout(() => setDeleteId(null), 3000);
@@ -173,7 +181,7 @@ export default function AdminServices() {
                       variant="danger"
                       className="!py-2 text-xs min-w-[92px]"
                       icon={<Trash2 size={13} />}
-                      onClick={() => confirmDelete(service.id)}
+                      onClick={() => void confirmDelete(service.id)}
                     >
                       {deleteId === service.id ? 'Confirm?' : 'Delete'}
                     </Button>
@@ -294,6 +302,12 @@ export default function AdminServices() {
           )
         }
       />
+
+      {actionError && (
+        <p role="alert" className="mb-5 text-sm text-red-500">
+          {actionError}
+        </p>
+      )}
 
       <ViewSwap showEditor={!!editing} listView={listView} editorView={editorView} />
     </div>

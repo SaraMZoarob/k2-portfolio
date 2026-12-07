@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { getSupabaseClient } from '../lib/supabase';
+import { useContentStore } from '../store/useContentStore';
 
 export default function AdminAuthGuard() {
   const location = useLocation();
+  const contentIsHydrated = useContentStore((state) => state.isHydrated);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -60,12 +62,8 @@ export default function AdminAuthGuard() {
     };
   }, []);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-dark-950 text-white/60">
-        Checking admin session…
-      </div>
-    );
+  if (loading || !contentIsHydrated) {
+    return null;
   }
 
   if (error) {
