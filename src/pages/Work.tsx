@@ -3,11 +3,11 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { Play, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
-  portfolioProjects,
   portfolioCategories,
   type FilterCategory,
   type PortfolioProject,
 } from '../data/portfolio';
+import { useContentStore } from '../store/useContentStore';
 
 /* Hero backdrop — dark camera photo fading into the left-side text area */
 const HERO_IMAGE =
@@ -69,16 +69,19 @@ export default function Work() {
   const scrollFilters = (dir: number) =>
     filtersRef.current?.scrollBy({ left: dir * 320, behavior: 'smooth' });
 
+  /* Projects are managed from /admin/dashboard/work */
+  const projects = useContentStore((s) => s.projects);
+
   const filteredProjects = useMemo(() => {
     const list =
       activeCategory === 'All Work'
-        ? portfolioProjects
-        : portfolioProjects.filter((p) => p.category === activeCategory);
+        ? projects
+        : projects.filter((p) => p.category === activeCategory);
     // Featured projects float to the top; data-file order is preserved otherwise.
     return [...list].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
-  }, [activeCategory]);
+  }, [activeCategory, projects]);
 
-  const projectCount = portfolioProjects.length;
+  const projectCount = projects.length;
 
   return (
     <div>

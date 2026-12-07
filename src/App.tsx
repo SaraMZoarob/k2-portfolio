@@ -1,4 +1,10 @@
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  useLocation,
+  Navigate,
+} from 'react-router-dom';
 import { useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -8,6 +14,14 @@ import ServicesPage from './pages/ServicesPage';
 import CaseStudy from './pages/CaseStudy';
 import Work from './pages/Work';
 import WorkDetail from './pages/WorkDetail';
+import AdminLogin from './admin/AdminLogin';
+import AdminAuthGuard from './admin/AdminAuthGuard';
+import AdminLayout from './admin/AdminLayout';
+import AdminOverview from './admin/pages/AdminOverview';
+import AdminHome from './admin/pages/AdminHome';
+import AdminAbout from './admin/pages/AdminAbout';
+import AdminServices from './admin/pages/AdminServices';
+import AdminWork from './admin/pages/AdminWork';
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -46,9 +60,10 @@ function ScrollToTop() {
   return null;
 }
 
-function AppContent() {
+/* ── Public site routes — wrapped by the site Navbar + Footer ── */
+function SiteRoutes() {
   return (
-    <div className="min-h-screen bg-white dark:bg-dark-950 transition-colors duration-500">
+    <>
       <Navbar />
       <main>
         <Routes>
@@ -61,13 +76,48 @@ function AppContent() {
         </Routes>
       </main>
       <Footer />
+    </>
+  );
+}
+
+/* ── Admin routes — protected layout, no site chrome ──
+   /admin        → login redirect
+   /admin/login  → Google sign-in page
+   /admin/dashboard → authenticated dashboard sections             */
+function AdminRoutes() {
+  return (
+    <Routes>
+      <Route path="/admin" element={<Navigate to="/admin/login" replace />} />
+      <Route path="/admin/login" element={<AdminLogin />} />
+      <Route path="/admin/dashboard" element={<AdminAuthGuard />}>
+        <Route element={<AdminLayout />}>
+          <Route index element={<AdminOverview />} />
+          <Route path="home" element={<AdminHome />} />
+          <Route path="about" element={<AdminAbout />} />
+          <Route path="services" element={<AdminServices />} />
+          <Route path="work" element={<AdminWork />} />
+        </Route>
+      </Route>
+      {/* Unknown /admin/* paths fall back to the login redirect */}
+      <Route path="/admin/*" element={<Navigate to="/admin/login" replace />} />
+    </Routes>
+  );
+}
+
+function AppContent() {
+  const { pathname } = useLocation();
+  const isAdmin = pathname.startsWith('/admin');
+
+  return (
+    <div className="min-h-screen bg-white dark:bg-dark-950 transition-colors duration-500">
+      {isAdmin ? <AdminRoutes /> : <SiteRoutes />}
     </div>
   );
 }
 
 export default function App() {
   return (
-    <Router basename={import.meta.env.BASE_URL}>
+    <Router>
       <ScrollToTop />
       <AppContent />
     </Router>

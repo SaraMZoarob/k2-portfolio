@@ -2,10 +2,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-
-/* Studio microphone photo — same image as the Podcasts project thumbnail */
-const MIC_IMAGE =
-  'https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=1800&q=80&fit=crop';
+import { useContentStore } from '../store/useContentStore';
 
 export default function Hero() {
   const ref = useRef<HTMLDivElement>(null);
@@ -17,12 +14,15 @@ export default function Hero() {
   const y = useTransform(scrollYProgress, [0, 1], [0, 120]);
   const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
+  // Cover photo is managed from /admin/dashboard/home
+  const coverPhoto = useContentStore((s) => s.homeCover);
+
   return (
     <section ref={ref} className="relative min-h-[620px] lg:min-h-[680px] overflow-hidden bg-dark-950">
       {/* Background — microphone photo fading into the dark left side */}
       <motion.div style={{ y }} className="absolute inset-0">
         <img
-          src={MIC_IMAGE}
+          src={coverPhoto}
           alt=""
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover object-[62%_center]"

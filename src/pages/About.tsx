@@ -2,6 +2,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
 import Timeline from '../components/Timeline';
 import Stats from '../components/Stats';
+import { useContentStore } from '../store/useContentStore';
 
 export default function About() {
   const heroRef = useRef<HTMLDivElement>(null);
@@ -9,6 +10,9 @@ export default function About() {
     target: heroRef,
     offset: ['start start', 'end start'],
   });
+
+  // Person photo is managed from /admin/dashboard/about
+  const personPhoto = useContentStore((s) => s.aboutPhoto);
 
   const y = useTransform(scrollYProgress, [0, 1], [0, 100]);
   const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
@@ -93,7 +97,7 @@ export default function About() {
             >
               <div className="rounded-2xl overflow-hidden aspect-[4/3]">
                 <img
-                  src="https://images.unsplash.com/photo-1758876204286-ff72a71ef434?w=800&h=600&fit=crop"
+                  src={personPhoto}
                   alt="Team at work"
                   className="w-full h-full object-cover"
                 />
