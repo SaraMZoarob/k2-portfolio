@@ -10,9 +10,22 @@ import { getSupabaseClient } from '../lib/supabase';
 export const DEFAULT_HOME_COVER =
   'https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=1800&q=80&fit=crop';
 
-/** About page mission/team photo. */
+/** About page founders section photo. */
 export const DEFAULT_ABOUT_PHOTO =
   'https://images.unsplash.com/photo-1758876204286-ff72a71ef434?w=800&h=600&fit=crop';
+
+export interface Founder {
+  id: 'ahmed' | 'mohamed';
+  name: string;
+  role: string;
+  bio: string;
+  photo: string;
+}
+
+export const DEFAULT_FOUNDERS: Founder[] = [
+  { id: 'ahmed', name: 'Ahmed', role: 'Co-Founder', bio: '', photo: '' },
+  { id: 'mohamed', name: 'Mohamed', role: 'Co-Founder', bio: '', photo: '' },
+];
 
 /** Fallback thumbnail for projects saved without one. */
 export const DEFAULT_PROJECT_THUMBNAIL =
@@ -24,14 +37,24 @@ const LEGACY_STORAGE_KEY = 'oxstudio-content';
 export interface PersistedContent {
   homeCover: string;
   aboutPhoto: string;
+  founders: Founder[];
+  clientLogos: ClientLogo[];
   services: Service[];
   projects: PortfolioProject[];
+}
+
+export interface ClientLogo {
+  id: string;
+  name: string;
+  imageUrl: string;
 }
 
 interface ContentState extends PersistedContent {
   isHydrated: boolean;
   setHomeCover: (url: string) => Promise<void>;
   setAboutPhoto: (url: string) => Promise<void>;
+  setFounders: (founders: Founder[]) => Promise<void>;
+  setClientLogos: (logos: ClientLogo[]) => Promise<void>;
   saveService: (service: Service) => Promise<void>;
   removeService: (id: string) => Promise<void>;
   saveProject: (project: PortfolioProject) => Promise<void>;
@@ -43,6 +66,8 @@ function defaultContent(): PersistedContent {
   return {
     homeCover: DEFAULT_HOME_COVER,
     aboutPhoto: DEFAULT_ABOUT_PHOTO,
+    founders: DEFAULT_FOUNDERS.map((founder) => ({ ...founder })),
+    clientLogos: [],
     services: [...seedServices],
     projects: [...portfolioProjects],
   };
@@ -73,6 +98,12 @@ function normalizeContent(value: unknown): PersistedContent {
       typeof value.homeCover === 'string' ? value.homeCover : defaults.homeCover,
     aboutPhoto:
       typeof value.aboutPhoto === 'string' ? value.aboutPhoto : defaults.aboutPhoto,
+    founders: Array.isArray(value.founders)
+      ? (value.founders as Founder[])
+      : defaults.founders,
+    clientLogos: Array.isArray(value.clientLogos)
+      ? (value.clientLogos as ClientLogo[])
+      : defaults.clientLogos,
     services: Array.isArray(value.services)
       ? (value.services as Service[])
       : defaults.services,
@@ -124,6 +155,8 @@ export const useContentStore = create<ContentState>((set, get) => {
       await commit({
         homeCover: url,
         aboutPhoto: state.aboutPhoto,
+        founders: state.founders,
+        clientLogos: state.clientLogos,
         services: state.services,
         projects: state.projects,
       });
@@ -134,6 +167,32 @@ export const useContentStore = create<ContentState>((set, get) => {
       await commit({
         homeCover: state.homeCover,
         aboutPhoto: url,
+        founders: state.founders,
+        clientLogos: state.clientLogos,
+        services: state.services,
+        projects: state.projects,
+      });
+    },
+
+    setFounders: async (founders) => {
+      const state = get();
+      await commit({
+        homeCover: state.homeCover,
+        aboutPhoto: state.aboutPhoto,
+        founders,
+        clientLogos: state.clientLogos,
+        services: state.services,
+        projects: state.projects,
+      });
+    },
+
+    setClientLogos: async (clientLogos) => {
+      const state = get();
+      await commit({
+        homeCover: state.homeCover,
+        aboutPhoto: state.aboutPhoto,
+        founders: state.founders,
+        clientLogos,
         services: state.services,
         projects: state.projects,
       });
@@ -144,6 +203,8 @@ export const useContentStore = create<ContentState>((set, get) => {
       await commit({
         homeCover: state.homeCover,
         aboutPhoto: state.aboutPhoto,
+        founders: state.founders,
+        clientLogos: state.clientLogos,
         services: state.services.some((item) => item.id === service.id)
           ? state.services.map((item) => (item.id === service.id ? service : item))
           : [...state.services, service],
@@ -156,6 +217,8 @@ export const useContentStore = create<ContentState>((set, get) => {
       await commit({
         homeCover: state.homeCover,
         aboutPhoto: state.aboutPhoto,
+        founders: state.founders,
+        clientLogos: state.clientLogos,
         services: state.services.filter((service) => service.id !== id),
         projects: state.projects,
       });
@@ -166,6 +229,8 @@ export const useContentStore = create<ContentState>((set, get) => {
       await commit({
         homeCover: state.homeCover,
         aboutPhoto: state.aboutPhoto,
+        founders: state.founders,
+        clientLogos: state.clientLogos,
         services: state.services,
         projects: state.projects.some((item) => item.id === project.id)
           ? state.projects.map((item) => (item.id === project.id ? project : item))
@@ -178,6 +243,8 @@ export const useContentStore = create<ContentState>((set, get) => {
       await commit({
         homeCover: state.homeCover,
         aboutPhoto: state.aboutPhoto,
+        founders: state.founders,
+        clientLogos: state.clientLogos,
         services: state.services,
         projects: state.projects.filter((project) => project.id !== id),
       });

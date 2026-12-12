@@ -1,4 +1,5 @@
 import Hero from '../components/Hero';
+import ClientLogoCarousel from '../components/ClientLogoCarousel';
 import Services from '../components/Services';
 import FeaturedWork from '../components/FeaturedWork';
 import Testimonials from '../components/Testimonials';
@@ -10,6 +11,7 @@ export default function Home() {
     <>
       <Hero />
       <Services />
+      <ClientLogoCarousel />
       <FeaturedWork />
       <Testimonials />
       <CtaBanner />

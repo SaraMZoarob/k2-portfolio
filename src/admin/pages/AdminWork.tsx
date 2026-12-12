@@ -32,9 +32,8 @@ import {
   SaveButton,
   EmptyState,
   ViewSwap,
-  inputCls,
-  labelCls,
 } from '../ui';
+import { inputCls, labelCls } from '../formStyles';
 
 /* ─────────────────────────────────────────────────────────────────────
  *  WORK SECTION  (/admin/dashboard/work)

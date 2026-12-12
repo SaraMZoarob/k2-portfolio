@@ -22,6 +22,7 @@ import AdminHome from './admin/pages/AdminHome';
 import AdminAbout from './admin/pages/AdminAbout';
 import AdminServices from './admin/pages/AdminServices';
 import AdminWork from './admin/pages/AdminWork';
+import AdminClients from './admin/pages/AdminClients';
 import { initializeSharedContent } from './store/useContentStore';
 
 function ContentBootstrap({ children }: { children: ReactNode }) {
@@ -161,6 +162,7 @@ function AdminRoutes() {
           <Route path="about" element={<AdminAbout />} />
           <Route path="services" element={<AdminServices />} />
           <Route path="work" element={<AdminWork />} />
+          <Route path="clients" element={<AdminClients />} />
         </Route>
       </Route>
       {/* Unknown /admin/* paths fall back to the login redirect */}

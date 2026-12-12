@@ -1,7 +1,16 @@
 import { useParams, Link } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { useRef } from 'react';
-import { ArrowLeft, ArrowRight, Play, Clock } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Maximize2,
+  Play,
+  X,
+} from 'lucide-react';
 import {
   type MediaVideo,
 } from '../data/portfolio';
@@ -12,6 +21,26 @@ export default function WorkDetail() {
   // Projects are managed from /admin/dashboard/work
   const projects = useContentStore((s) => s.projects);
   const project = projects.find((p) => p.id === id);
+  const [activeImageIndex, setActiveImageIndex] = useState<number | null>(null);
+  const projectImages = project
+    ? [
+        ...(project.thumbnail
+          ? [{ src: project.thumbnail, alt: `${project.title} cover image` }]
+          : []),
+        ...project.gallery.map((src, index) => ({
+          src,
+          alt: `${project.title} — ${index + 1}`,
+        })),
+        ...(project.behindTheScenes ?? []).map((src, index) => ({
+          src,
+          alt: `${project.title} — behind the scenes ${index + 1}`,
+        })),
+      ]
+    : [];
+  const galleryStartIndex = project?.thumbnail ? 1 : 0;
+  const behindTheScenesStartIndex = galleryStartIndex + (project?.gallery.length ?? 0);
+  const activeImage =
+    activeImageIndex === null ? null : projectImages[activeImageIndex] ?? null;
 
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -21,6 +50,38 @@ export default function WorkDetail() {
   const y = useTransform(scrollYProgress, [0, 1], [0, 200]);
   const opacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
   const scale = useTransform(scrollYProgress, [0, 1], [1, 1.1]);
+
+  useEffect(() => {
+    setActiveImageIndex(null);
+  }, [id]);
+
+  useEffect(() => {
+    if (activeImageIndex === null) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const imageCount = projectImages.length;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setActiveImageIndex(null);
+      } else if (event.key === 'ArrowLeft') {
+        setActiveImageIndex((index) =>
+          index === null ? null : (index - 1 + imageCount) % imageCount
+        );
+      } else if (event.key === 'ArrowRight') {
+        setActiveImageIndex((index) =>
+          index === null ? null : (index + 1) % imageCount
+        );
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [activeImageIndex, projectImages.length]);
 
   if (!project) {
     return (
@@ -49,16 +110,40 @@ export default function WorkDetail() {
 
   const [mainVideo, ...moreVideos] = project.videos;
 
+  const showImage = (index: number) => setActiveImageIndex(index);
+  const showPreviousImage = () =>
+    setActiveImageIndex((index) =>
+      index === null
+        ? null
+        : (index - 1 + projectImages.length) % projectImages.length
+    );
+  const showNextImage = () =>
+    setActiveImageIndex((index) =>
+      index === null ? null : (index + 1) % projectImages.length
+    );
+
   return (
     <div>
       {/* Parallax Hero Header — same treatment as CaseStudy */}
       <section ref={heroRef} className="relative h-[80vh] overflow-hidden">
         <motion.div style={{ y, scale }} className="absolute inset-0">
-          <img
-            src={project.thumbnail}
-            alt={project.title}
-            className="w-full h-full object-cover"
-          />
+          {project.thumbnail && (
+            <button
+              type="button"
+              onClick={() => showImage(0)}
+              aria-label={`Expand ${project.title} cover image`}
+              className="group relative h-full w-full cursor-zoom-in"
+            >
+              <img
+                src={project.thumbnail}
+                alt={project.title}
+                className="h-full w-full object-cover"
+              />
+              <span className="absolute bottom-6 right-6 rounded-full bg-black/50 p-3 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                <Maximize2 size={18} />
+              </span>
+            </button>
+          )}
         </motion.div>
         <div className="absolute inset-0 bg-gradient-to-t from-dark-950 via-dark-950/50 to-dark-950/20" />
 
@@ -250,16 +335,24 @@ export default function WorkDetail() {
                 {project.gallery.map((src, i) => (
                   <motion.div
                     key={i}
-                    whileHover={{ scale: 1.02 }}
-                    transition={{ duration: 0.3 }}
-                    className="rounded-2xl overflow-hidden bg-gray-100 dark:bg-dark-900 aspect-[4/3]"
+                    className="rounded-2xl"
                   >
-                    <img
-                      src={src}
-                      alt={`${project.title} — ${i + 1}`}
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
+                    <button
+                      type="button"
+                      onClick={() => showImage(galleryStartIndex + i)}
+                      aria-label={`Expand ${project.title} image ${i + 1}`}
+                      className="group relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-2xl bg-gray-100 dark:bg-dark-900"
+                    >
+                      <img
+                        src={src}
+                        alt={`${project.title} — ${i + 1}`}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                      <span className="absolute bottom-3 right-3 rounded-full bg-black/50 p-2 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                        <Maximize2 size={16} />
+                      </span>
+                    </button>
                   </motion.div>
                 ))}
               </div>
@@ -282,14 +375,26 @@ export default function WorkDetail() {
                 {project.behindTheScenes.map((src, i) => (
                   <div
                     key={i}
-                    className="rounded-2xl overflow-hidden bg-gray-100 dark:bg-dark-900 aspect-[4/3]"
+                    className="rounded-2xl"
                   >
-                    <img
-                      src={src}
-                      alt={`${project.title} — behind the scenes ${i + 1}`}
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        showImage(behindTheScenesStartIndex + i)
+                      }
+                      aria-label={`Expand ${project.title} behind-the-scenes image ${i + 1}`}
+                      className="group relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-2xl bg-gray-100 dark:bg-dark-900"
+                    >
+                      <img
+                        src={src}
+                        alt={`${project.title} — behind the scenes ${i + 1}`}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                      <span className="absolute bottom-3 right-3 rounded-full bg-black/50 p-2 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                        <Maximize2 size={16} />
+                      </span>
+                    </button>
                   </div>
                 ))}
               </div>
@@ -373,6 +478,61 @@ export default function WorkDetail() {
           </div>
         </div>
       </section>
+
+      {activeImage && activeImageIndex !== null && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 sm:p-8"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Expanded project image"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setActiveImageIndex(null);
+            }
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setActiveImageIndex(null)}
+            aria-label="Close expanded image"
+            className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white sm:right-6 sm:top-6"
+          >
+            <X size={22} />
+          </button>
+          {projectImages.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={showPreviousImage}
+                aria-label="View previous image"
+                className="absolute left-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white sm:left-6"
+              >
+                <ChevronLeft size={24} />
+              </button>
+              <button
+                type="button"
+                onClick={showNextImage}
+                aria-label="View next image"
+                className="absolute right-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white sm:right-6"
+              >
+                <ChevronRight size={24} />
+              </button>
+            </>
+          )}
+          <figure className="flex max-h-full max-w-full flex-col items-center gap-3">
+            <img
+              src={activeImage.src}
+              alt={activeImage.alt}
+              className="max-h-[calc(100vh-7rem)] max-w-full object-contain"
+            />
+            {projectImages.length > 1 && (
+              <figcaption className="text-sm text-white/70">
+                {activeImageIndex + 1} / {projectImages.length}
+              </figcaption>
+            )}
+          </figure>
+        </div>
+      )}
     </div>
   );
 }

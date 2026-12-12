@@ -1,6 +1,5 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
-import Timeline from '../components/Timeline';
 import Stats from '../components/Stats';
 import { useContentStore } from '../store/useContentStore';
 
@@ -11,8 +10,7 @@ export default function About() {
     offset: ['start start', 'end start'],
   });
 
-  // Person photo is managed from /admin/dashboard/about
-  const personPhoto = useContentStore((s) => s.aboutPhoto);
+  const founders = useContentStore((s) => s.founders);
 
   const y = useTransform(scrollYProgress, [0, 1], [0, 100]);
   const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
@@ -34,21 +32,13 @@ export default function About() {
           style={{ opacity }}
           className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 pt-32 pb-20 w-full"
         >
-          <motion.span
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-sm font-semibold text-white/50 uppercase tracking-widest mb-4 block"
-          >
-            Our Story
-          </motion.span>
           <motion.h1
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3 }}
             className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl xl:text-7xl text-white leading-[1.1] mb-6"
           >
-            About the KSquared story
+            Our Story
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -56,84 +46,93 @@ export default function About() {
             transition={{ duration: 0.6, delay: 0.5 }}
             className="text-lg text-white/60 max-w-2xl leading-relaxed"
           >
-            The agency journey began with a group of four friends who shared a passion for art and innovation. Lily, the visionary artist, had a knack for seeking the world through kaleidoscope of colors. Max, the tech wizard, had a deep understanding of how to merge technology with design. Mia, the wordsmith, could weave stories that brought brands to life.
-          </motion.p>
+            KSquared is a creative studio and production house bringing ideas to life through powerful visuals and storytelling. We blend video production, motion design, and AI-powered creativity to craft engaging content, push creative boundaries, and turn imagination into something real.          </motion.p>
         </motion.div>
       </section>
 
       {/* Stats */}
       <Stats />
 
-      {/* Team Photo Section */}
+      {/* Founders */}
       <section className="py-24 bg-white dark:bg-dark-950">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -40 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
-            >
-              <span className="text-sm font-semibold text-dark-400 dark:text-dark-500 uppercase tracking-widest mb-3 block">
-                Our Mission
-              </span>
-              <h2 className="font-display font-bold text-3xl sm:text-4xl text-dark-900 dark:text-white mb-6">
-                We believe design has the power to transform businesses and inspire people.
-              </h2>
-              <p className="text-dark-500 dark:text-dark-400 leading-relaxed mb-6">
-                For over a decade, we've been partnering with ambitious companies to create meaningful digital experiences. Our approach combines strategic thinking with creative execution, ensuring every project not only looks exceptional but delivers real results.
-              </p>
-              <p className="text-dark-500 dark:text-dark-400 leading-relaxed">
-                We're a collective of designers, developers, and strategists who share a common belief: that great design is invisible. It doesn't scream for attention — it earns it by making complex things simple and ordinary things beautiful.
-              </p>
-            </motion.div>
+        <div className="mx-auto max-w-5xl px-6 lg:px-8">
+          <motion.header
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mb-14 text-center"
+          >
+            <span className="mb-3 block text-sm font-semibold uppercase tracking-widest text-dark-400 dark:text-dark-500">
+              Meet the Founders
+            </span>
+            <h2 className="mb-4 font-display text-3xl font-bold text-dark-900 dark:text-white sm:text-4xl">
+              The people behind KSquared.
+            </h2>
+          </motion.header>
 
-            <motion.div
-              initial={{ opacity: 0, x: 40 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="relative"
-            >
-              <div className="rounded-2xl overflow-hidden aspect-[4/3]">
-                <img
-                  src={personPhoto}
-                  alt="Team at work"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              {/* Floating element */}
-              <div className="absolute -bottom-6 -left-6 bg-dark-900 dark:bg-white text-white dark:text-dark-900 rounded-2xl p-6 shadow-2xl">
-                <span className="font-display font-bold text-3xl block">20+</span>
-                <span className="text-sm opacity-70">Years of Excellence</span>
-              </div>
-            </motion.div>
+          <div className="divide-y divide-gray-200 dark:divide-dark-800">
+            {founders.map((founder, index) => {
+              const imageFirst = index % 2 === 1;
+
+              return (
+                <motion.article
+                  key={founder.id}
+                  initial={{ opacity: 0, y: 28 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.6 }}
+                  className="grid items-center gap-8 py-10 md:grid-cols-2 md:gap-12 lg:gap-16"
+                >
+                  <div className={imageFirst ? 'md:order-2' : 'md:order-1'}>
+                    <h3 className="mb-2 font-display text-2xl font-bold text-dark-900 dark:text-white">
+                      {founder.name}
+                    </h3>
+                    <p className="mb-4 text-sm font-medium text-dark-500 dark:text-dark-400">
+                      {founder.role}
+                    </p>
+                    {founder.bio.trim() && (
+                      <p className="max-w-lg leading-relaxed text-dark-600 dark:text-dark-300">
+                        {founder.bio}
+                      </p>
+                    )}
+                  </div>
+
+                  <div
+                    className={`relative ${imageFirst ? 'md:order-1' : 'md:order-2'}`}
+                  >
+                    <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-dark-800 via-dark-900 to-dark-950 shadow-2xl">
+                      {founder.photo ? (
+                        <img
+                          src={founder.photo}
+                          alt={`${founder.name}, ${founder.role}`}
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div
+                          aria-hidden="true"
+                          className="flex h-full items-center justify-center bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-dark-700/60 via-transparent to-transparent"
+                        >
+                          <span className="font-display text-8xl font-bold text-white/80 sm:text-9xl">
+                            {founder.name.charAt(0)}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <div
+                      className={`absolute -bottom-4 ${imageFirst ? 'right-4 sm:right-6' : 'left-4 sm:left-6'} rounded-2xl border border-black/5 bg-white px-5 py-4 text-dark-900 shadow-2xl dark:border-white/10`}
+                    >
+                      <span className="block font-display text-lg font-bold">
+                        {founder.role}
+                      </span>
+                      <span className="text-xs text-dark-500">KSquared</span>
+                    </div>
+                  </div>
+                </motion.article>
+              );
+            })}
           </div>
         </div>
-      </section>
-
-      {/* Timeline */}
-      <section className="py-24 bg-gray-50 dark:bg-dark-900/50">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 mb-16 text-center">
-          <motion.span
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-sm font-semibold text-dark-400 dark:text-dark-500 uppercase tracking-widest mb-3 block"
-          >
-            Timeline
-          </motion.span>
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-dark-900 dark:text-white"
-          >
-            Professional Milestones
-          </motion.h2>
-        </div>
-        <Timeline />
       </section>
     </div>
   );

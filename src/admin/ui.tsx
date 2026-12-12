@@ -9,6 +9,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { uploadPortfolioImage } from '../lib/supabase';
+import { inputCls, labelCls } from './formStyles';
 
 /* ─────────────────────────────────────────────────────────────────────
  *  ADMIN UI PRIMITIVES
@@ -17,12 +18,6 @@ import { uploadPortfolioImage } from '../lib/supabase';
  *  Inter/Plus Jakarta Sans, full dark-mode support.
  * ─────────────────────────────────────────────────────────────────────
  */
-
-export const inputCls =
-  'w-full rounded-xl border border-gray-200 dark:border-dark-700 bg-white dark:bg-dark-950 px-4 py-2.5 text-sm text-dark-900 dark:text-dark-100 placeholder:text-dark-400 dark:placeholder:text-dark-500 outline-none transition-all duration-200 focus:border-dark-900 dark:focus:border-white focus:ring-2 focus:ring-dark-900/10 dark:focus:ring-white/10';
-
-export const labelCls =
-  'block text-xs font-semibold text-dark-400 dark:text-dark-500 uppercase tracking-[0.18em] mb-2';
 
 /* ── Buttons ─────────────────────────────────────────────────────── */
 
@@ -47,6 +42,7 @@ interface ButtonProps {
   disabled?: boolean;
   className?: string;
   icon?: ReactNode;
+  'aria-label'?: string;
 }
 
 export function Button({
@@ -57,12 +53,14 @@ export function Button({
   disabled,
   className = '',
   icon,
+  'aria-label': ariaLabel,
 }: ButtonProps) {
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={disabled}
+      aria-label={ariaLabel}
       className={`inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold transition-all duration-300 disabled:opacity-50 disabled:pointer-events-none ${buttonVariants[variant]} ${className}`}
     >
       {icon}

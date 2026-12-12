@@ -21,7 +21,7 @@ export default function ContactForm() {
   };
 
   return (
-    <section ref={ref} id="contact" className="py-24 bg-gray-50 dark:bg-dark-900/50">
+    <section ref={ref} id="contact" className="py-24 bg-gray-50 dark:bg-dark-950">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-16">
           {/* Left - Info */}
@@ -82,7 +82,7 @@ export default function ContactForm() {
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.7, delay: 0.3 }}
           >
-            <form onSubmit={handleSubmit} className="bg-white dark:bg-dark-800 rounded-2xl p-8 shadow-xl shadow-black/5 dark:shadow-black/20">
+            <form onSubmit={handleSubmit} className="bg-white dark:bg-dark-900 rounded-2xl p-8 shadow-xl shadow-black/5 dark:shadow-black/20">
               <div className="grid sm:grid-cols-2 gap-6 mb-6">
                 <div>
                   <label className="block text-sm font-medium text-dark-700 dark:text-dark-300 mb-2">
@@ -94,7 +94,7 @@ export default function ContactForm() {
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="John Doe"
                     required
-                    className="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-dark-900 border border-gray-200 dark:border-dark-700 text-dark-900 dark:text-white placeholder-dark-400 focus:outline-none focus:ring-2 focus:ring-dark-900 dark:focus:ring-white focus:border-transparent transition-all duration-300"
+                    className="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-dark-800 border border-gray-200 dark:border-dark-700 text-dark-900 dark:text-white placeholder-dark-400 focus:outline-none focus:ring-2 focus:ring-dark-900 dark:focus:ring-white focus:border-transparent transition-all duration-300"
                   />
                 </div>
                 <div>
@@ -107,7 +107,7 @@ export default function ContactForm() {
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="john@example.com"
                     required
-                    className="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-dark-900 border border-gray-200 dark:border-dark-700 text-dark-900 dark:text-white placeholder-dark-400 focus:outline-none focus:ring-2 focus:ring-dark-900 dark:focus:ring-white focus:border-transparent transition-all duration-300"
+                    className="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-dark-800 border border-gray-200 dark:border-dark-700 text-dark-900 dark:text-white placeholder-dark-400 focus:outline-none focus:ring-2 focus:ring-dark-900 dark:focus:ring-white focus:border-transparent transition-all duration-300"
                   />
                 </div>
               </div>
@@ -122,7 +122,7 @@ export default function ContactForm() {
                   onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                   placeholder="Project Inquiry"
                   required
-                  className="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-dark-900 border border-gray-200 dark:border-dark-700 text-dark-900 dark:text-white placeholder-dark-400 focus:outline-none focus:ring-2 focus:ring-dark-900 dark:focus:ring-white focus:border-transparent transition-all duration-300"
+                  className="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-dark-800 border border-gray-200 dark:border-dark-700 text-dark-900 dark:text-white placeholder-dark-400 focus:outline-none focus:ring-2 focus:ring-dark-900 dark:focus:ring-white focus:border-transparent transition-all duration-300"
                 />
               </div>
 
@@ -136,7 +136,7 @@ export default function ContactForm() {
                   placeholder="Tell us about your project..."
                   rows={5}
                   required
-                  className="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-dark-900 border border-gray-200 dark:border-dark-700 text-dark-900 dark:text-white placeholder-dark-400 focus:outline-none focus:ring-2 focus:ring-dark-900 dark:focus:ring-white focus:border-transparent transition-all duration-300 resize-none"
+                  className="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-dark-800 border border-gray-200 dark:border-dark-700 text-dark-900 dark:text-white placeholder-dark-400 focus:outline-none focus:ring-2 focus:ring-dark-900 dark:focus:ring-white focus:border-transparent transition-all duration-300 resize-none"
                 />
               </div>
 

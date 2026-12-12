@@ -5,6 +5,7 @@ import {
   User,
   Layers,
   Clapperboard,
+  Building2,
   ArrowRight,
   Sparkles,
 } from 'lucide-react';
@@ -42,14 +43,21 @@ const sections = [
     description: 'Add or edit portfolio projects.',
     icon: Clapperboard,
   },
+  {
+    to: '/admin/dashboard/clients',
+    label: 'Clients',
+    description: 'Manage the homepage client logo carousel.',
+    icon: Building2,
+  },
 ];
 
 export default function AdminOverview() {
-  const { services, projects } = useContentStore();
+  const { services, projects, clientLogos } = useContentStore();
 
   const stats = [
     { label: 'Projects', value: projects.length },
     { label: 'Services', value: services.length },
+    { label: 'Client logos', value: clientLogos.length },
     { label: 'Featured', value: projects.filter((p) => p.featured).length },
     { label: 'Categories', value: new Set(projects.map((p) => p.category)).size },
   ];
@@ -59,11 +67,11 @@ export default function AdminOverview() {
       <SectionHeader
         eyebrow="Dashboard"
         title="Content Overview"
-        description="Manage everything shown on your site. Changes save to this browser — backend persistence and authentication come later."
+        description="Manage the content shown on your site. Saved changes are shared across visitors and browsers."
       />
 
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4 mb-8">
         {stats.map((s, i) => (
           <motion.div
             key={s.label}
@@ -118,13 +126,11 @@ export default function AdminOverview() {
         ))}
       </div>
 
-      {/* Placeholder notice */}
       <div className="mt-8 flex items-start gap-3 rounded-2xl border border-accent/30 bg-accent/5 p-4">
         <Sparkles size={16} className="text-accent-dark dark:text-accent shrink-0 mt-0.5" />
         <p className="text-sm text-dark-600 dark:text-dark-300 leading-relaxed">
-          This dashboard runs on placeholder data. Edits update the live site
-          instantly and are saved in your browser — database integration and
-          real login will replace this later.
+          Site content is stored in Supabase and shared with visitors. Reload
+          the public site to see updates made in the dashboard.
         </p>
       </div>
     </div>

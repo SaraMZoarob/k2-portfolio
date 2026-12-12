@@ -136,4 +136,48 @@
   .group:hover .carousel-nav {
     opacity: 1;
   }
+
+  .client-logo-viewport {
+    overflow: hidden;
+  }
+
+  .client-logo-track {
+    display: flex;
+    width: max-content;
+  }
+
+  .client-logo-track-moving {
+    animation: client-logo-marquee 32s linear infinite;
+  }
+
+  .client-logo-track-moving:hover {
+    animation-play-state: paused;
+  }
+
+  .client-logo-group {
+    display: flex;
+    flex: 0 0 max-content;
+    min-width: 100vw;
+    align-items: center;
+    justify-content: space-around;
+    gap: 1rem;
+    padding: 0 2rem;
+    box-sizing: border-box;
+  }
+
+  @keyframes client-logo-marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .client-logo-track {
+      animation: none;
+    }
+
+    .client-logo-group[aria-hidden='true'] {
+      display: none;
+    }
+  }
 }

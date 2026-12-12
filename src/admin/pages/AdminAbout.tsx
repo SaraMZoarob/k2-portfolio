@@ -1,45 +1,53 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Eye } from 'lucide-react';
 import {
+  DEFAULT_FOUNDERS,
   useContentStore,
-  DEFAULT_ABOUT_PHOTO,
+  type Founder,
 } from '../../store/useContentStore';
 import {
+  Button,
   Card,
-  SectionHeader,
+  Field,
   ImageField,
   SaveButton,
-  Button,
+  SectionHeader,
+  TextArea,
+  TextInput,
 } from '../ui';
 
-/* ─────────────────────────────────────────────────────────────────────
- *  ABOUT US SECTION  (/admin/dashboard/about)
- *  Update the person/team photo shown in the About page mission block.
- * ─────────────────────────────────────────────────────────────────────
- */
+const cloneFounders = (founders: Founder[]) =>
+  founders.map((founder) => ({ ...founder }));
 
 export default function AdminAbout() {
-  const { aboutPhoto, setAboutPhoto } = useContentStore();
-  const [draft, setDraft] = useState(aboutPhoto);
-  const [resetError, setResetError] = useState('');
+  const founders = useContentStore((state) => state.founders);
+  const saveFounders = useContentStore((state) => state.setFounders);
+  const [draft, setDraft] = useState(() => cloneFounders(founders));
+  const [error, setError] = useState('');
+  const dirty = JSON.stringify(draft) !== JSON.stringify(founders);
 
-  const dirty = draft !== aboutPhoto;
-
-  const handleSave = () => {
-    return setAboutPhoto(draft.trim() || DEFAULT_ABOUT_PHOTO);
+  const updateFounder = (id: Founder['id'], updates: Partial<Founder>) => {
+    setDraft((items) =>
+      items.map((item) => item.id === id ? { ...item, ...updates } : item)
+    );
   };
 
-  const handleReset = async () => {
-    setResetError('');
+  const save = async () => {
+    if (draft.some((founder) => !founder.name.trim() || !founder.role.trim())) {
+      throw new Error('Each founder needs a name and role.');
+    }
+    await saveFounders(cloneFounders(draft));
+  };
+
+  const reset = async () => {
+    setError('');
+    const defaults = cloneFounders(DEFAULT_FOUNDERS);
     try {
-      await setAboutPhoto(DEFAULT_ABOUT_PHOTO);
-      setDraft(DEFAULT_ABOUT_PHOTO);
-    } catch (error) {
-      setResetError(
-        error instanceof Error ? error.message : 'Unable to restore the default image.'
-      );
+      await saveFounders(defaults);
+      setDraft(defaults);
+    } catch (resetError) {
+      setError(resetError instanceof Error ? resetError.message : 'Unable to restore founder defaults.');
     }
   };
 
@@ -47,13 +55,13 @@ export default function AdminAbout() {
     <div>
       <SectionHeader
         eyebrow="About Us"
-        title="Person Photo"
-        description="The photo shown next to the mission statement on the About page."
+        title="Meet the Founders"
+        description="Edit the names, roles, bios, and portraits shown on the About page."
         action={
           <Link
             to="/about"
             target="_blank"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-dark-500 dark:text-dark-400 hover:text-dark-900 dark:hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-dark-500 transition-colors hover:text-dark-900 dark:text-dark-400 dark:hover:text-white"
           >
             <Eye size={15} />
             Preview About page
@@ -61,67 +69,57 @@ export default function AdminAbout() {
         }
       />
 
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-      >
-        <Card className="p-6 sm:p-8">
-          <div className="grid md:grid-cols-2 gap-8 items-start">
-            {/* Live preview in page context */}
-            <div className="relative">
-              <div className="rounded-xl overflow-hidden aspect-[4/3] bg-gray-100 dark:bg-dark-800">
-                <img
-                  src={draft || DEFAULT_ABOUT_PHOTO}
-                  alt="About photo preview"
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).style.opacity = '0.15';
-                  }}
-                />
+      <div className="space-y-6">
+        {draft.map((founder) => (
+          <Card key={founder.id} className="p-6 sm:p-8">
+            <h2 className="mb-6 font-display text-xl font-semibold text-dark-900 dark:text-white">
+              {founder.name || 'Founder profile'}
+            </h2>
+            <div className="grid items-start gap-6 lg:grid-cols-2">
+              <div className="grid gap-5">
+                <Field label="Name" required>
+                  <TextInput
+                    value={founder.name}
+                    onChange={(name) => updateFounder(founder.id, { name })}
+                    required
+                    placeholder="Founder name"
+                  />
+                </Field>
+                <Field label="Role" required>
+                  <TextInput
+                    value={founder.role}
+                    onChange={(role) => updateFounder(founder.id, { role })}
+                    required
+                    placeholder="Co-Founder"
+                  />
+                </Field>
+                <Field label="Bio" hint="Optional. Leave blank to show only the name and role.">
+                  <TextArea
+                    value={founder.bio}
+                    onChange={(bio) => updateFounder(founder.id, { bio })}
+                    rows={4}
+                    placeholder="Add a short introduction."
+                  />
+                </Field>
               </div>
-              <div className="absolute -bottom-4 -right-3 sm:-right-6 bg-dark-900 dark:bg-white text-white dark:text-dark-900 rounded-2xl px-5 py-4 shadow-2xl">
-                <span className="font-display font-bold text-2xl block leading-none">
-                  20+
-                </span>
-                <span className="text-xs opacity-70">Years of Excellence</span>
-              </div>
+              <ImageField
+                label={`${founder.name || 'Founder'} portrait`}
+                value={founder.photo}
+                onChange={(photo) => updateFounder(founder.id, { photo })}
+                hint="Optional. Upload a portrait or paste an image URL; initials show if no portrait is set."
+                aspect="aspect-[4/3]"
+              />
             </div>
+          </Card>
+        ))}
+      </div>
 
-            {/* Editor */}
-            <ImageField
-              label="Person Photo"
-              required
-              value={draft}
-              onChange={setDraft}
-              hint="Paste an image URL or upload a file. Recommended: 4:3, at least 800px wide."
-              error={
-                draft.trim() && !draft.startsWith('data:') && !/^https?:\/\//.test(draft.trim())
-                  ? 'Enter a valid URL (https://...) or upload an image.'
-                  : undefined
-              }
-              aspect="aspect-[4/3]"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 mt-8 pt-6 border-t border-gray-100 dark:border-dark-800">
-            <SaveButton onSave={handleSave} disabled={!dirty} />
-            <Button variant="outline" onClick={handleReset}>
-              Restore Default
-            </Button>
-            {dirty && (
-              <span className="text-xs text-dark-400 dark:text-dark-500">
-                Unsaved changes
-              </span>
-            )}
-          </div>
-          {resetError && (
-            <p role="alert" className="mt-3 text-sm text-red-500">
-              {resetError}
-            </p>
-          )}
-        </Card>
-      </motion.div>
+      <div className="mt-8 flex flex-wrap items-center gap-3">
+        <SaveButton onSave={save} disabled={!dirty} />
+        <Button variant="outline" onClick={reset}>Restore Defaults</Button>
+        {dirty && <span className="text-xs text-dark-400 dark:text-dark-500">Unsaved changes</span>}
+      </div>
+      {error && <p role="alert" className="mt-3 text-sm text-red-500">{error}</p>}
     </div>
   );
 }

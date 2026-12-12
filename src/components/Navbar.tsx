@@ -10,7 +10,6 @@ const navLinks = [
   { path: '/services', label: 'Services' },
   { path: '/work', label: 'Work' },
   { path: '/#contact', label: 'Contact' },
-  { path: '/admin', label: 'Admin' },
 ];
 
 export default function Navbar() {

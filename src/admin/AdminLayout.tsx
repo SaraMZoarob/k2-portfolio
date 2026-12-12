@@ -14,6 +14,7 @@ import {
   Menu,
   X,
   RotateCcw,
+  Building2,
 } from 'lucide-react';
 import { useThemeStore } from '../store/useThemeStore';
 import { useContentStore } from '../store/useContentStore';
@@ -33,6 +34,7 @@ const navItems = [
   { to: '/admin/dashboard/about', label: 'About Us', icon: User },
   { to: '/admin/dashboard/services', label: 'Services', icon: Layers },
   { to: '/admin/dashboard/work', label: 'Work', icon: Clapperboard },
+  { to: '/admin/dashboard/clients', label: 'Clients', icon: Building2 },
 ];
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
@@ -45,7 +47,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const handleReset = async () => {
     if (
       window.confirm(
-        'Reset all content (home, about, services, work) back to the original placeholder data?'
+        'Reset all content (home, about, services, work, and client logos) back to the original placeholder data?'
       )
     ) {
       setActionError('');
