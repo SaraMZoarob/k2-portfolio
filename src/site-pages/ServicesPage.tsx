@@ -1,10 +1,13 @@
+'use client';
+
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { useRef, useState } from 'react';
 import { Plus, Minus, Check, Play, ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { useContentStore } from '../store/useContentStore';
 import ContactForm from '../components/ContactForm';
 import CtaBanner from '../components/CtaBanner';
+import OptimizedImage from '../components/OptimizedImage';
 
 /* Studio microphone photo — same image as the landing hero */
 const MIC_IMAGE =
@@ -31,11 +34,14 @@ export default function ServicesPage() {
         className="relative min-h-[560px] lg:min-h-[640px] overflow-hidden bg-dark-950"
       >
         <motion.div style={{ y }} className="absolute inset-0">
-          <img
+          <OptimizedImage
             src={MIC_IMAGE}
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-cover object-[62%_center]"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[62%_center]"
           />
           <div className="absolute inset-0 diagonal-lines opacity-50" />
           {/* Left side stays solid so the headline stays legible */}
@@ -82,7 +88,7 @@ export default function ServicesPage() {
               transition={{ duration: 0.6, delay: 0.6 }}
             >
               <Link
-                to="/work"
+              href="/work"
                 className="group inline-flex items-center gap-2 px-7 py-3.5 border border-white/25 rounded-full text-sm font-medium text-white hover:bg-white/10 transition-all duration-300"
               >
                 Explore Our Work
@@ -152,11 +158,13 @@ export default function ServicesPage() {
                   {/* Thumbnail — hidden on small screens and while expanded */}
                   {!isOpen && (
                     <span className="hidden md:block flex-shrink-0 w-[200px] lg:w-[230px] h-[84px] lg:h-[96px] rounded-xl overflow-hidden bg-gray-100 dark:bg-dark-800">
-                      <img
+                      <OptimizedImage
                         src={service.thumbnail}
                         alt={service.title}
+                        fill
+                        sizes="230px"
                         loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     </span>
                   )}
@@ -187,11 +195,13 @@ export default function ServicesPage() {
                       <div className="grid md:grid-cols-2 gap-6 lg:gap-8 pb-7 pt-1">
                         {/* Media */}
                         <div className="relative rounded-xl overflow-hidden aspect-video bg-dark-950">
-                          <img
+                          <OptimizedImage
                             src={service.thumbnail}
                             alt={service.title}
+                            fill
+                            sizes="(min-width: 768px) 50vw, 100vw"
                             loading="lazy"
-                            className="absolute inset-0 w-full h-full object-cover"
+                            className="object-cover"
                           />
                           <div className="absolute inset-0 bg-black/20" />
                           <span className="absolute inset-0 flex items-center justify-center">
@@ -230,7 +240,7 @@ export default function ServicesPage() {
 
                           <div className="mt-6">
                             <Link
-                              to="/work"
+                              href="/work"
                               className="group inline-flex items-center gap-2 px-5 py-2.5 bg-dark-900 dark:bg-white text-white dark:text-dark-900 rounded-full text-sm font-semibold hover:bg-dark-800 dark:hover:bg-dark-100 transition-all duration-300 hover:shadow-lg hover:shadow-dark-900/20"
                             >
                               Explore Projects

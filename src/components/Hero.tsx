@@ -1,11 +1,13 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
+import OptimizedImage from './OptimizedImage';
 import { useContentStore } from '../store/useContentStore';
 
 export default function Hero() {
   const ref = useRef<HTMLDivElement>(null);
+  const [coverLoaded, setCoverLoaded] = useState(false);
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ['start start', 'end start'],
@@ -21,10 +23,16 @@ export default function Hero() {
     <section ref={ref} className="relative min-h-[620px] lg:min-h-[680px] overflow-hidden bg-dark-950">
       {/* Background — microphone photo fading into the dark left side */}
       <motion.div style={{ y }} className="absolute inset-0">
-        <img
+        <OptimizedImage
           src={coverPhoto}
           alt=""
           aria-hidden="true"
+          fill
+          preload
+          fetchPriority="high"
+          sizes="100vw"
+          onLoad={() => setCoverLoaded(true)}
+          onError={() => setCoverLoaded(true)}
           className="absolute inset-0 w-full h-full object-cover object-[62%_center]"
         />
         <div className="absolute inset-0 diagonal-lines opacity-50" />
@@ -74,7 +82,7 @@ export default function Hero() {
             transition={{ duration: 0.6, delay: 0.6 }}
           >
             <Link
-              to="/work"
+              href="/work"
               className="group inline-flex items-center gap-2 px-7 py-3.5 border border-white/25 rounded-full text-sm font-medium text-white hover:bg-white/10 transition-all duration-300"
             >
               Explore Our Work
@@ -86,6 +94,19 @@ export default function Hero() {
           </motion.div>
         </div>
       </motion.div>
+
+      {!coverLoaded && (
+        <div
+          className="fixed inset-0 z-[100] flex min-h-screen items-center justify-center bg-black"
+          aria-busy="true"
+        >
+          <div
+            className="h-8 w-8 animate-spin rounded-full border-2 border-white/25 border-t-white"
+            role="status"
+            aria-label="Loading"
+          />
+        </div>
+      )}
     </section>
   );
 }

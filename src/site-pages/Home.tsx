@@ -1,3 +1,5 @@
+'use client';
+
 import Hero from '../components/Hero';
 import ClientLogoCarousel from '../components/ClientLogoCarousel';
 import Services from '../components/Services';

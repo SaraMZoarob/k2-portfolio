@@ -1,5 +1,7 @@
+'use client';
+
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { Eye } from 'lucide-react';
 import {
   DEFAULT_FOUNDERS,
@@ -59,7 +61,7 @@ export default function AdminAbout() {
         description="Edit the names, roles, bios, and portraits shown on the About page."
         action={
           <Link
-            to="/about"
+            href="/about"
             target="_blank"
             className="inline-flex items-center gap-2 text-sm font-semibold text-dark-500 transition-colors hover:text-dark-900 dark:text-dark-400 dark:hover:text-white"
           >

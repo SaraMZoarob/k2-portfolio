@@ -1,5 +1,7 @@
+'use client';
+
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Eye } from 'lucide-react';
 import {
@@ -51,7 +53,7 @@ export default function AdminHome() {
         description="The full-bleed background photo behind the homepage hero headline."
         action={
           <Link
-            to="/"
+            href="/"
             target="_blank"
             className="inline-flex items-center gap-2 text-sm font-semibold text-dark-500 dark:text-dark-400 hover:text-dark-900 dark:hover:text-white transition-colors"
           >

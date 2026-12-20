@@ -1,76 +1,37 @@
-# AI React Website Template
+# KSquared Portfolio
 
-A flexible, feature-rich React template designed for AI-generated websites with modern development tools and libraries.
+The KSquared portfolio and content dashboard, built with Next.js, React, TypeScript, Tailwind CSS, Supabase, and Framer Motion. Vercel is the production host; public Supabase Storage and Unsplash images use Next.js image optimization.
 
-## ✨ Key Features
+## Local development
 
-- 🚀 **React 18 + TypeScript** - Modern development experience
-- 🎨 **Tailwind CSS** - Utility-first CSS framework
-- ⚡ **Vite** - Fast build tool
-- 🌐 **i18next** - Complete internationalization solution
-- 🎯 **Zustand** - Lightweight state management
-- ✨ **Framer Motion** - Smooth animation effects
-- 🎭 **Headless UI** - Accessible UI components
-- 📦 **Lucide React** - Beautiful icon library
-- 🛣️ **React Router** - Single-page application routing
-
-## 🛠️ Tech Stack
-
-### Core Technologies
-- React 18.3.1 + TypeScript 5.8.3
-- Vite 7.0.0 (Build tool)
-- Tailwind CSS 3.4.17 (CSS framework)
-
-### Feature Libraries
-- React Router DOM 6.30.1 (Routing)
-- Zustand 4.4.7 (State management)
-- i18next + react-i18next (Internationalization)
-- Framer Motion 11.0.8 (Animations)
-- Headless UI 1.7.18 (UI components)
-- Lucide React (Icon library)
-
-## 🚀 Quick Start
-
-1. **Install dependencies**:
+1. Install dependencies:
    ```bash
    npm install
    ```
-
-2. **Start development server**:
+2. Copy `.env.example` to `.env.local` and set your Supabase project URL and anon key.
+3. Start Next.js:
    ```bash
    npm run dev
    ```
-   Visit http://localhost:5173 to view the application
-
-3. **Build for production**:
+   Open http://localhost:3000.
+4. Validate and build:
    ```bash
+   npm run typecheck
    npm run build
    ```
 
-4. **Preview build**:
-   ```bash
-   npm run preview
-   ```
+## Vercel deployment
 
-## Deploy to GitHub Pages
+Import the repository into Vercel with the **Next.js** framework preset. Add these environment variables to the Vercel project for every deployed environment:
 
-The included GitHub Actions workflow builds and deploys the site when changes are pushed to `main` or `master`. In the repository settings, open **Pages** and set the build and deployment source to **GitHub Actions**. The workflow supports both project sites and `username.github.io` sites, including direct links to app routes.
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET` (optional; defaults to `portfolio-images`)
 
-## 📁 Project Structure
+After deployment, add the production and preview URLs to the Supabase Auth redirect allow list. Ensure the Supabase Auth callback URL is authorized in your Google OAuth client. Next.js Image Optimization is enabled for Supabase Storage and Unsplash images.
 
-```
-src/
-├── api/             # API related code
-├── assets/          # Static assets
-├── components/      # Reusable components
-├── layouts/         # Layout components  
-├── pages/           # Page components
-├── styles/          # Style files
-├── types/           # TypeScript type definitions
-├── App.tsx          # Main application component
-└── main.tsx         # Application entry point
-```
+## Routes
 
-## More Information
-
-For more detailed project structure, tech stack, configuration instructions and development guide, please refer to the [YOUWARE.md](./YOUWARE.md) file.
+- `/`, `/about`, `/services`, `/work`, `/work/[id]`
+- `/case-study/[id]`
+- `/admin/login`, `/admin/dashboard` and its content sections
