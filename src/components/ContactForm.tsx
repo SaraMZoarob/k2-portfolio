@@ -15,9 +15,15 @@ export default function ContactForm() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    const subject = encodeURIComponent(formData.subject);
+    const body = encodeURIComponent(
+      `Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`,
+    );
+    window.location.href = `mailto:ksquared.production.house@gmail.com?subject=${subject}&body=${body}`;
+
     setSubmitted(true);
     setTimeout(() => setSubmitted(false), 3000);
-    setFormData({ name: '', email: '', subject: '', message: '' });
   };
 
   return (
@@ -59,9 +65,9 @@ export default function ContactForm() {
               className="space-y-6"
             >
               {[
-                { icon: <Mail size={20} />, label: 'Email', value: 'ksquared@gmail.com' },
-                { icon: <Phone size={20} />, label: 'Phone', value: '+1 (555) 123-4567' },
-                { icon: <MapPin size={20} />, label: 'Location', value: 'San Francisco, CA' },
+                { icon: <Mail size={20} />, label: 'Email', value: 'ksquared.production.house@gmail.com' },
+                { icon: <Phone size={20} />, label: 'Phone', value: '+201032318208' },
+                { icon: <MapPin size={20} />, label: 'Location', value: 'New Cairo, Egypt' },
               ].map((item, i) => (
                 <div key={item.label} className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-xl bg-white dark:bg-dark-800 flex items-center justify-center text-dark-400 dark:text-dark-500 shadow-sm">
@@ -149,7 +155,7 @@ export default function ContactForm() {
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                   >
-                    ✓ Message Sent!
+                    ✓ Email Draft Ready
                   </motion.span>
                 ) : (
                   <>
@@ -158,6 +164,11 @@ export default function ContactForm() {
                   </>
                 )}
               </button>
+              {submitted && (
+                <p role="status" className="mt-4 text-center text-sm text-dark-500 dark:text-dark-400">
+                  Your email app should open with the message ready to send.
+                </p>
+              )}
             </form>
           </motion.div>
         </div>
