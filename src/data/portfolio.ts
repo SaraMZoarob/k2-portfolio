@@ -21,8 +21,8 @@
  *                         (drives the filter tabs automatically).
  *  • Description        → `description` (card/hero) + `longDescription`
  *                         (detail page).
- *  • Reorder            → move objects up/down in `portfolioProjects`.
- *                         Featured projects float to the top of "All".
+ *  • Reorder            → projects are sorted by year, newest first;
+ *                         featured projects lead within the same year.
  *  • Featured           → set `featured: true` (wider card + badge).
  *
  *  ⚠ ALL PROJECTS BELOW ARE CLEARLY-MARKED PLACEHOLDERS.
@@ -90,7 +90,7 @@ export interface PortfolioProject {
   /** Longer story shown on the detail page. */
   longDescription?: string;
   thumbnail: string;
-  /** Featured projects get a wider card and float to the top. */
+  /** Featured projects get a wider card and sort first within their year. */
   featured?: boolean;
   duration?: string;
   /** Film synopsis (short films). */

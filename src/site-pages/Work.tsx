@@ -4,7 +4,13 @@ import { useMemo, useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
-import { Play, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  Play,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  WandSparklesIcon,
+} from 'lucide-react';
 import {
   portfolioCategories,
   type FilterCategory,
@@ -89,8 +95,16 @@ export default function Work() {
       activeCategory === 'All Work'
         ? projects
         : projects.filter((p) => p.category === activeCategory);
-    // Featured projects float to the top; data-file order is preserved otherwise.
-    return [...list].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
+    const getYear = (year: string) => {
+      const value = Number.parseInt(year, 10);
+      return Number.isNaN(value) ? Number.NEGATIVE_INFINITY : value;
+    };
+
+    return [...list].sort(
+      (a, b) =>
+        getYear(b.year) - getYear(a.year) ||
+        Number(!!b.featured) - Number(!!a.featured),
+    );
   }, [activeCategory, projects]);
 
   const projectCount = projects.length;
@@ -227,9 +241,55 @@ export default function Work() {
           </motion.div>
 
           {filteredProjects.length === 0 && (
-            <p className="text-dark-400 dark:text-dark-500 text-center py-16">
-              No projects in this category yet.
-            </p>
+            <motion.div
+              key={activeCategory}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="relative isolate overflow-hidden rounded-3xl border border-gray-200 bg-white px-6 py-16 text-center shadow-sm dark:border-dark-700 dark:bg-dark-900 sm:px-12 sm:py-20"
+              aria-labelledby="empty-work-title"
+            >
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 diagonal-lines opacity-30"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-accent/10 blur-3xl"
+              />
+              <div className="relative mx-auto max-w-xl">
+                <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-gray-200 bg-gray-50 text-dark-900 dark:border-dark-700 dark:bg-dark-800 dark:text-white">
+                  <WandSparklesIcon size={26} strokeWidth={1.5} />
+                </div>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-dark-400 dark:text-dark-500">
+                  Coming soon
+                  {activeCategory !== 'All Work' && ` · ${activeCategory}`}
+                </p>
+                <h2
+                  id="empty-work-title"
+                  className="font-display text-2xl font-bold text-dark-900 dark:text-white sm:text-3xl"
+                >
+                 Something exciting is taking shape.
+                </h2>
+                <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-dark-500 dark:text-dark-400 sm:text-base">
+                  {activeCategory === 'All Work'
+                    ? "We're putting the finishing touches on our next project. Check back soon."
+                    : `We're preparing new projects for ${activeCategory}. Check back soon, or browse the rest of our portfolio.`}
+                </p>
+                {activeCategory !== 'All Work' && (
+                  <button
+                    type="button"
+                    onClick={() => handleCategoryChange('All Work')}
+                    className="group mt-8 inline-flex items-center gap-2 rounded-full bg-dark-900 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-dark-800 dark:bg-white dark:text-dark-900 dark:hover:bg-dark-100"
+                  >
+                    Browse all work
+                    <ArrowRight
+                      size={16}
+                      className="transition-transform group-hover:translate-x-1"
+                    />
+                  </button>
+                )}
+              </div>
+            </motion.div>
           )}
         </div>
       </section>
