@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Plus, Minus, Check, Play, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useContentStore } from '../store/useContentStore';
@@ -25,6 +25,56 @@ export default function ServicesPage() {
   // Services are managed from /admin/dashboard/services
   const services = useContentStore((s) => s.services);
   const [openId, setOpenId] = useState<string | null>(services[0]?.id ?? null);
+  const [pendingScrollId, setPendingScrollId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const selectService = (serviceId: string) => {
+      if (!services.some((service) => service.id === serviceId)) return;
+      setOpenId(serviceId);
+      setPendingScrollId(serviceId);
+    };
+
+    const selectServiceFromHash = () => {
+      let targetId: string;
+      try {
+        targetId = decodeURIComponent(window.location.hash.slice(1));
+      } catch {
+        return;
+      }
+
+      if (targetId.startsWith('service-')) {
+        selectService(targetId.slice('service-'.length));
+      }
+    };
+
+    const handleServiceNavigation = (event: Event) => {
+      if (event instanceof CustomEvent && typeof event.detail === 'string') {
+        selectService(event.detail);
+      }
+    };
+
+    selectServiceFromHash();
+    window.addEventListener('hashchange', selectServiceFromHash);
+    window.addEventListener('service-navigation', handleServiceNavigation);
+
+    return () => {
+      window.removeEventListener('hashchange', selectServiceFromHash);
+      window.removeEventListener('service-navigation', handleServiceNavigation);
+    };
+  }, [services]);
+
+  useEffect(() => {
+    if (!pendingScrollId) return;
+
+    const timeout = window.setTimeout(() => {
+      document
+        .getElementById(`service-${pendingScrollId}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setPendingScrollId(null);
+    }, 400);
+
+    return () => window.clearTimeout(timeout);
+  }, [pendingScrollId]);
 
   return (
     <div>
@@ -115,11 +165,12 @@ export default function ServicesPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-60px' }}
                 transition={{ duration: 0.5, delay: Math.min(i * 0.06, 0.3) }}
-                className={
+                id={`service-${service.id}`}
+                className={`scroll-mt-24 ${
                   isOpen
                     ? 'rounded-2xl bg-gray-50 dark:bg-dark-900/50 px-5 sm:px-7 mb-3'
                     : 'border-b border-gray-200 dark:border-dark-800'
-                }
+                }`}
               >
                 {/* Row header */}
                 <button
@@ -157,7 +208,7 @@ export default function ServicesPage() {
 
                   {/* Thumbnail — hidden on small screens and while expanded */}
                   {!isOpen && (
-                    <span className="hidden md:block flex-shrink-0 w-[200px] lg:w-[230px] h-[84px] lg:h-[96px] rounded-xl overflow-hidden bg-gray-100 dark:bg-dark-800">
+                    <span className="relative hidden md:block flex-shrink-0 w-[200px] lg:w-[230px] h-[84px] lg:h-[96px] rounded-xl overflow-hidden bg-gray-100 dark:bg-dark-800">
                       <OptimizedImage
                         src={service.thumbnail}
                         alt={service.title}

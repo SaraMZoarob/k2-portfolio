@@ -17,6 +17,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
       window.scrollTo(0, 0);
       return;
     }
+    if (id.startsWith('service-')) return;
 
     let attempts = 0;
     let frame = 0;

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { ArrowUp, Github, Twitter, Linkedin, Instagram } from 'lucide-react';
+import { useContentStore } from '../store/useContentStore';
 
 const footerLinks = {
   company: [
@@ -9,12 +10,6 @@ const footerLinks = {
     { label: 'Services', path: '/services' },
     { label: 'Work', path: '/work' },
     { label: 'Contact', path: '/#contact' },
-  ],
-  services: [
-    { label: 'UI/UX Design', path: '/services' },
-    { label: 'Branding', path: '/services' },
-    { label: 'Development', path: '/services' },
-    { label: 'Motion Design', path: '/services' },
   ],
 };
 
@@ -26,6 +21,8 @@ const socials = [
 ];
 
 export default function Footer() {
+  const services = useContentStore((state) => state.services);
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -79,13 +76,22 @@ export default function Footer() {
           <div>
             <h4 className="font-display font-semibold mb-6">Services</h4>
             <ul className="space-y-3">
-              {footerLinks.services.map((link) => (
-                <li key={link.label}>
+              {services.map((service) => (
+                <li key={service.id}>
                   <Link
-                    href={link.path}
+                    href={`/services#service-${service.id}`}
+                    onClick={() => {
+                      if (window.location.pathname === '/services') {
+                        window.dispatchEvent(
+                          new CustomEvent('service-navigation', {
+                            detail: service.id,
+                          }),
+                        );
+                      }
+                    }}
                     className="text-dark-400 hover:text-white transition-colors duration-300 text-sm"
                   >
-                    {link.label}
+                    {service.title}
                   </Link>
                 </li>
               ))}
