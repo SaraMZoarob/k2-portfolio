@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowUp, Github, Twitter, Linkedin, Instagram } from 'lucide-react';
+import { ArrowUp, Linkedin, Instagram } from 'lucide-react';
 import { useContentStore } from '../store/useContentStore';
 
 const footerLinks = {
@@ -14,10 +14,16 @@ const footerLinks = {
 };
 
 const socials = [
-  { icon: <Twitter size={18} />, href: '#', label: 'Twitter' },
-  { icon: <Instagram size={18} />, href: '#', label: 'Instagram' },
-  { icon: <Linkedin size={18} />, href: '#', label: 'LinkedIn' },
-  { icon: <Github size={18} />, href: '#', label: 'GitHub' },
+  {
+    icon: <Instagram size={18} />,
+    href: 'https://www.instagram.com/ksquared_eg',
+    label: 'Instagram',
+  },
+  {
+    icon: <Linkedin size={18} />,
+    href: 'https://www.linkedin.com/in/k-squared-production-house-6b010539b/',
+    label: 'LinkedIn',
+  },
 ];
 
 export default function Footer() {
@@ -48,6 +54,8 @@ export default function Footer() {
                   key={social.label}
                   href={social.href}
                   aria-label={social.label}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-10 h-10 rounded-full bg-dark-800 flex items-center justify-center text-dark-400 hover:bg-white hover:text-dark-900 transition-all duration-300"
                 >
                   {social.icon}
