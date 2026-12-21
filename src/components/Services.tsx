@@ -1,7 +1,7 @@
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { useRef, useState } from 'react';
 import { Plus, Minus, ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { portfolioCategories } from '../data/portfolio';
 
 /* All Work-page categories, in their exact order/name (skip the UI-only 'All Work'). */
@@ -103,7 +103,7 @@ export default function Services() {
             className="mt-16 lg:mt-auto lg:pt-16"
           >
             <Link
-              to="/services"
+              href="/services"
               className="group inline-flex items-center gap-2 text-sm font-medium text-dark-900 dark:text-white hover:opacity-70 transition-opacity duration-300"
             >
               Learn more about our services
@@ -182,7 +182,7 @@ export default function Services() {
                           </div>
 
                           <Link
-                            to={`/work?category=${encodeURIComponent(category)}`}
+                            href={`/work?category=${encodeURIComponent(category)}`}
                             className="group inline-flex items-center gap-2 px-5 py-2.5 bg-dark-900 dark:bg-white text-white dark:text-dark-900 rounded-full text-sm font-semibold hover:bg-dark-800 dark:hover:bg-dark-100 transition-all duration-300 hover:shadow-lg hover:shadow-dark-900/20"
                           >
                             Explore Projects

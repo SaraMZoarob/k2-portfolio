@@ -2,6 +2,7 @@ import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { useRef, useState, useEffect, useCallback } from 'react';
 import { ChevronLeft, ChevronRight, Quote } from 'lucide-react';
 import { testimonials } from '../data/testimonials';
+import OptimizedImage from './OptimizedImage';
 
 export default function Testimonials() {
   const ref = useRef<HTMLDivElement>(null);
@@ -86,9 +87,12 @@ export default function Testimonials() {
                   <div className="flex flex-col items-center gap-4">
                     {/* Company Logo */}
                     <div className="w-12 h-12 rounded-full bg-gray-100 dark:bg-dark-800 flex items-center justify-center overflow-hidden">
-                      <img
+                      <OptimizedImage
                         src={testimonials[current].logo}
                         alt={testimonials[current].company}
+                        width={32}
+                        height={32}
+                        sizes="32px"
                         className="w-8 h-8 object-contain"
                         onError={(e) => {
                           const target = e.target as HTMLImageElement;

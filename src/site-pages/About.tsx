@@ -1,7 +1,10 @@
+'use client';
+
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
 import Stats from '../components/Stats';
 import { useContentStore } from '../store/useContentStore';
+import OptimizedImage from '../components/OptimizedImage';
 
 export default function About() {
   const heroRef = useRef<HTMLDivElement>(null);
@@ -100,13 +103,15 @@ export default function About() {
                   <div
                     className={`relative ${imageFirst ? 'md:order-1' : 'md:order-2'}`}
                   >
-                    <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-dark-800 via-dark-900 to-dark-950 shadow-2xl">
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-dark-800 via-dark-900 to-dark-950 shadow-2xl">
                       {founder.photo ? (
-                        <img
+                        <OptimizedImage
                           src={founder.photo}
                           alt={`${founder.name}, ${founder.role}`}
+                          fill
+                          sizes="(min-width: 768px) 50vw, 100vw"
                           loading="lazy"
-                          className="h-full w-full object-cover"
+                          className="object-cover"
                         />
                       ) : (
                         <div

@@ -1,5 +1,8 @@
+'use client';
+
 import { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useThemeStore } from '../store/useThemeStore';
 import { Sun, Moon, Menu, X } from 'lucide-react';
@@ -15,8 +18,9 @@ const navLinks = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [hash, setHash] = useState('');
   const { isDark, toggle } = useThemeStore();
-  const location = useLocation();
+  const pathname = usePathname() ?? '';
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -25,12 +29,16 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
+    const updateHash = () => setHash(window.location.hash);
+    updateHash();
+    window.addEventListener('hashchange', updateHash);
     setMobileOpen(false);
-  }, [location]);
+    return () => window.removeEventListener('hashchange', updateHash);
+  }, [pathname]);
 
   const handleContactClick = (e: React.MouseEvent) => {
     setMobileOpen(false);
-    if (location.pathname === '/' && location.hash === '#contact') {
+    if (pathname === '/' && hash === '#contact') {
       e.preventDefault();
       document
         .getElementById('contact')
@@ -53,7 +61,7 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
             {/* Logo */}
-            <Link to="/" className="flex items-center gap-2 group">
+            <Link href="/" className="flex items-center gap-2 group">
               <div className="w-8 h-8 bg-dark-900 dark:bg-white rounded-lg flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
                 <span className="text-white dark:text-dark-900 font-display font-bold text-sm">K</span>
               </div>
@@ -68,10 +76,10 @@ export default function Navbar() {
                 // Prefix match so /work stays active on /work/:id detail
                 // pages; Home stays an exact match.
                 const isActive = link.path.includes('#')
-                  ? `${location.pathname}${location.hash}` === link.path
+                  ? `${pathname}${hash}` === link.path
                   : link.path === '/'
-                    ? location.pathname === '/' && !location.hash
-                    : location.pathname.startsWith(link.path) && !location.hash;
+                    ? pathname === '/' && !hash
+                    : pathname.startsWith(link.path) && !hash;
 
                 // If we're already at this hash target, force a manual
                 // scroll (same-URL navigations don't re-trigger effects)
@@ -80,7 +88,7 @@ export default function Navbar() {
                   if (hashIndex === -1) return;
                   const targetPath = link.path.slice(0, hashIndex) || '/';
                   const targetId = link.path.slice(hashIndex + 1);
-                  if (location.pathname === targetPath && location.hash === `#${targetId}`) {
+                  if (pathname === targetPath && hash === `#${targetId}`) {
                     e.preventDefault();
                     document
                       .getElementById(targetId)
@@ -91,7 +99,7 @@ export default function Navbar() {
                 return (
                   <Link
                     key={link.path}
-                    to={link.path}
+                    href={link.path}
                     onClick={handleSameTargetClick}
                     className={`relative text-sm font-medium transition-colors duration-300 ${
                       isActive
@@ -146,7 +154,7 @@ export default function Navbar() {
 
               {/* CTA Button */}
               <Link
-                to="/#contact"
+                href="/#contact"
                 onClick={handleContactClick}
                 className="hidden md:inline-flex px-5 py-2.5 bg-dark-900 dark:bg-white text-white dark:text-dark-900 rounded-full text-sm font-semibold hover:bg-dark-800 dark:hover:bg-dark-100 transition-all duration-300 hover:shadow-lg hover:shadow-dark-900/20"
               >
@@ -185,7 +193,7 @@ export default function Navbar() {
                   transition={{ delay: i * 0.1 }}
                 >
                   <Link
-                    to={link.path}
+                    href={link.path}
                     className="text-2xl font-display font-semibold text-dark-900 dark:text-white"
                   >
                     {link.label}
@@ -199,7 +207,7 @@ export default function Navbar() {
                 className="mt-4"
               >
                 <Link
-                  to="/#contact"
+                  href="/#contact"
                   onClick={handleContactClick}
                   className="inline-flex px-8 py-3 bg-dark-900 dark:bg-white text-white dark:text-dark-900 rounded-full text-lg font-semibold"
                 >

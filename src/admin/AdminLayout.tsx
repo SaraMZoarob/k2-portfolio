@@ -1,5 +1,8 @@
-import { useState } from 'react';
-import { NavLink, Outlet, Link, useNavigate } from 'react-router-dom';
+'use client';
+
+import { useState, type ReactNode } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard,
@@ -38,7 +41,8 @@ const navItems = [
 ];
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
-  const navigate = useNavigate();
+  const pathname = usePathname() ?? '';
+  const router = useRouter();
   const { resetContent } = useContentStore();
   const { isDark, toggle } = useThemeStore();
   const [actionError, setActionError] = useState('');
@@ -53,7 +57,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       setActionError('');
       try {
         await resetContent();
-        navigate('/admin/dashboard');
+        router.push('/admin/dashboard');
       } catch (error) {
         setActionError(
           error instanceof Error ? error.message : 'Unable to reset site content.'
@@ -74,7 +78,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         return;
       }
 
-      navigate('/admin/login', { replace: true });
+      router.replace('/admin/login');
       onNavigate?.();
     } catch (signOutError) {
       setActionError(
@@ -91,7 +95,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     <div className="flex flex-col h-full">
       {/* Logo */}
       <Link
-        to="/"
+        href="/"
         className="flex items-center gap-2 px-6 h-20 shrink-0 group"
         onClick={onNavigate}
       >
@@ -106,21 +110,22 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
       {/* Nav */}
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        {navItems.map(({ to, label, icon: Icon, end }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            onClick={onNavigate}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
+        {navItems.map(({ to, label, icon: Icon, end }) => {
+          const isActive = end
+            ? pathname === to
+            : pathname === to || pathname.startsWith(`${to}/`);
+
+          return (
+            <Link
+              key={to}
+              href={to}
+              onClick={onNavigate}
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
                 isActive
                   ? 'bg-white/10 text-white shadow-inner'
                   : 'text-white/50 hover:text-white hover:bg-white/5'
-              }`
-            }
-          >
-            {({ isActive }) => (
+              }`}
+            >
               <>
                 <span
                   className={`w-1.5 h-1.5 rounded-full transition-colors ${
@@ -130,9 +135,9 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                 <Icon size={17} />
                 {label}
               </>
-            )}
-          </NavLink>
-        ))}
+            </Link>
+          );
+        })}
       </nav>
 
       {/* Footer actions */}
@@ -145,7 +150,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           Reset content
         </button>
         <Link
-          to="/"
+          href="/"
           onClick={onNavigate}
           className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-white/50 hover:text-white hover:bg-white/5 transition-colors"
         >
@@ -178,7 +183,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export default function AdminLayout() {
+export default function AdminLayout({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -190,7 +195,7 @@ export default function AdminLayout() {
 
       {/* Mobile top bar */}
       <div className="lg:hidden sticky top-0 z-40 flex items-center justify-between h-16 px-4 bg-dark-950 border-b border-white/10">
-        <Link to="/" className="flex items-center gap-2">
+        <Link href="/" className="flex items-center gap-2">
           <div className="w-7 h-7 bg-white rounded-lg flex items-center justify-center">
             <span className="text-dark-900 font-display font-bold text-xs">o</span>
           </div>
@@ -242,7 +247,7 @@ export default function AdminLayout() {
       {/* Content */}
       <main className="lg:pl-64">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
-          <Outlet />
+          {children}
         </div>
       </main>
     </div>

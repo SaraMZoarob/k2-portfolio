@@ -2,6 +2,7 @@ import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { useRef, useState, useCallback, useEffect } from 'react';
 import { Play, Pause, ChevronLeft, ChevronRight, Eye, Clock } from 'lucide-react';
 import { videoProjects, videoCategories, type VideoCategory, type VideoProject } from '../data/projects';
+import OptimizedImage from './OptimizedImage';
 
 export default function VideoCarousel() {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -224,11 +225,13 @@ function VideoCard({ project, index, isHovered, isPlaying, onHover }: VideoCardP
         {/* Video Thumbnail Area */}
         <div className="relative aspect-video overflow-hidden">
           {/* Thumbnail Image (shown when not playing) */}
-          <img
+          <OptimizedImage
             src={project.thumbnail}
             alt={project.title}
+            fill
+            sizes="(min-width: 1024px) 540px, (min-width: 768px) 480px, 100vw"
             loading="lazy"
-            className={`w-full h-full object-cover transition-all duration-700 ${
+            className={`object-cover transition-all duration-700 ${
               isPlaying ? 'opacity-0 scale-110' : 'opacity-100 scale-100'
             }`}
           />

@@ -4,13 +4,13 @@ A modern, video-focused portfolio website for a creative studio, built with Reac
 
 ## Project Status
 
-- **Project Type**: React + TypeScript Video Portfolio Website
-- **Entry Point**: `src/main.tsx`
-- **Build System**: Vite 7.0.0
+- **Project Type**: Next.js + React + TypeScript portfolio website
+- **Entry Point**: `src/app/layout.tsx`
+- **Framework**: Next.js App Router, deployed on Vercel
 - **Styling System**: Tailwind CSS 3.4.17 with dark mode support
 - **Animation**: Framer Motion for smooth transitions and parallax effects
 - **State Management**: Zustand for dark mode state
-- **Routing**: React Router DOM for multi-page navigation
+- **Routing**: Next.js App Router for file-based routes and layouts
 
 ## Key Features
 
@@ -70,34 +70,13 @@ A modern, video-focused portfolio website for a creative studio, built with Reac
 
 ```
 src/
-├── App.tsx
-├── main.tsx
-├── index.css
-├── store/useThemeStore.ts
-├── data/
-│   ├── projects.ts      # Video project data (6 projects, 6 categories)
-│   ├── services.ts
-│   ├── testimonials.ts
-│   └── milestones.ts
-├── components/
-│   ├── Navbar.tsx
-│   ├── Hero.tsx           # Landing hero (microphone photo)
-│   ├── Stats.tsx          # (unused on Home)
-│   ├── Services.tsx       # Landing category accordion (01–08)
-│   ├── FeaturedWork.tsx   # Landing 2-card featured showcase
-│   ├── CtaBanner.tsx      # "Got a project in mind?" banner
-│   ├── VideoCarousel.tsx  # (unused on Home)
-│   ├── Testimonials.tsx
-│   ├── ContactForm.tsx
-│   ├── Footer.tsx
-│   └── Timeline.tsx
-└── pages/
-    ├── Home.tsx
-    ├── About.tsx
-    ├── ServicesPage.tsx
-    ├── CaseStudy.tsx
-    ├── Work.tsx           # /work portfolio landing
-    └── WorkDetail.tsx     # /work/:id project view
+├── app/                   # Next.js App Router routes and layouts
+├── site-pages/            # Reused client-side page components
+├── components/            # Shared site components and optimized images
+├── admin/                 # Admin UI and dashboard pages
+├── store/                 # Zustand content and theme state
+├── data/                  # Seed content and types
+└── index.css              # Global Tailwind styles
 ```
 
 ## Routes
@@ -106,15 +85,17 @@ src/
 |---|---|
 | `/` | Home (unchanged) |
 | `/about`, `/services` | Existing pages (unchanged) |
-| `/case-study/:id` | Existing case study (unchanged) |
-| `/work` | Portfolio landing (new) |
-| `/work/:id` | Portfolio project detail (new) |
+| `/case-study/[id]` | Case study |
+| `/work` | Portfolio landing |
+| `/work/[id]` | Portfolio project detail |
 
 Navbar and footer "Work" links point to `/work` (the portfolio page); the homepage hero button and `#work` section remain for in-page scrolling.
 
 ## Build Commands
 
 ```bash
-npm install              # Install dependencies
-node_modules/.bin/vite build  # Production build
+npm install        # Install dependencies
+npm run dev        # Start the Next.js development server
+npm run typecheck  # Type-check
+npm run build      # Production build
 ```

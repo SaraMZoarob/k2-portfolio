@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
   ImageIcon,
@@ -100,7 +102,7 @@ export default function AdminOverview() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.15 + i * 0.06 }}
           >
-            <Link to={to} className="block group">
+            <Link href={to} className="block group">
               <Card className="p-6 h-full transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-xl group-hover:border-dark-900 dark:group-hover:border-white">
                 <div className="flex items-start justify-between mb-4">
                   <div className="w-11 h-11 rounded-xl bg-dark-900 dark:bg-white flex items-center justify-center">

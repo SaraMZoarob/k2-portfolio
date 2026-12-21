@@ -1,12 +1,16 @@
-import { useParams, Link, useNavigate } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef, useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Play, Pause, Eye, Clock } from 'lucide-react';
 import { videoProjects } from '../data/projects';
+import OptimizedImage from '../components/OptimizedImage';
 
-export default function CaseStudy() {
-  const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
+export default function CaseStudy({ projectId }: { projectId: string }) {
+  const id = projectId;
+  const router = useRouter();
   const project = videoProjects.find((p) => p.id === id);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -40,7 +44,7 @@ export default function CaseStudy() {
           </h1>
           <p className="text-dark-500 mb-8">The project you're looking for doesn't exist.</p>
           <Link
-            to="/"
+            href="/"
             className="inline-flex items-center gap-2 px-6 py-3 bg-dark-900 dark:bg-white text-white dark:text-dark-900 rounded-full font-semibold"
           >
             <ArrowLeft size={18} />
@@ -64,10 +68,13 @@ export default function CaseStudy() {
           className="absolute inset-0"
         >
           {/* Background thumbnail */}
-          <img
+          <OptimizedImage
             src={project.thumbnail}
             alt={project.title}
-            className="w-full h-full object-cover"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
           />
           {/* Video overlay */}
           <video
@@ -98,7 +105,7 @@ export default function CaseStudy() {
             className="mb-8"
           >
             <button
-              onClick={() => navigate(-1)}
+              onClick={() => router.back()}
               className="inline-flex items-center gap-2 text-white/60 hover:text-white transition-colors duration-300 text-sm"
             >
               <ArrowLeft size={16} />
@@ -284,7 +291,7 @@ export default function CaseStudy() {
           <div className="grid md:grid-cols-2 gap-8">
             {/* Previous */}
             <Link
-              to={`/case-study/${prevProject.id}`}
+              href={`/case-study/${prevProject.id}`}
               className="group flex items-center gap-6 p-6 bg-white dark:bg-dark-800 rounded-2xl hover:shadow-xl transition-all duration-300"
             >
               <div className="w-12 h-12 rounded-full border border-gray-200 dark:border-dark-600 flex items-center justify-center flex-shrink-0 group-hover:border-dark-900 dark:group-hover:border-white transition-colors duration-300">
@@ -300,7 +307,7 @@ export default function CaseStudy() {
 
             {/* Next */}
             <Link
-              to={`/case-study/${nextProject.id}`}
+              href={`/case-study/${nextProject.id}`}
               className="group flex items-center justify-end gap-6 p-6 bg-white dark:bg-dark-800 rounded-2xl hover:shadow-xl transition-all duration-300"
             >
               <div className="text-right">

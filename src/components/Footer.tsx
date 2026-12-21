@@ -1,5 +1,8 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
 import { ArrowUp, Github, Twitter, Linkedin, Instagram } from 'lucide-react';
+import { useContentStore } from '../store/useContentStore';
 
 const footerLinks = {
   company: [
@@ -7,12 +10,6 @@ const footerLinks = {
     { label: 'Services', path: '/services' },
     { label: 'Work', path: '/work' },
     { label: 'Contact', path: '/#contact' },
-  ],
-  services: [
-    { label: 'UI/UX Design', path: '/services' },
-    { label: 'Branding', path: '/services' },
-    { label: 'Development', path: '/services' },
-    { label: 'Motion Design', path: '/services' },
   ],
 };
 
@@ -24,6 +21,8 @@ const socials = [
 ];
 
 export default function Footer() {
+  const services = useContentStore((state) => state.services);
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -34,7 +33,7 @@ export default function Footer() {
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
           {/* Brand */}
           <div className="lg:col-span-2">
-            <Link to="/" className="flex items-center gap-2 mb-6">
+            <Link href="/" className="flex items-center gap-2 mb-6">
               <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
                 <span className="text-dark-900 font-display font-bold text-sm">K</span>
               </div>
@@ -64,7 +63,7 @@ export default function Footer() {
               {footerLinks.company.map((link) => (
                 <li key={link.label}>
                   <Link
-                    to={link.path}
+                    href={link.path}
                     className="text-dark-400 hover:text-white transition-colors duration-300 text-sm"
                   >
                     {link.label}
@@ -77,13 +76,22 @@ export default function Footer() {
           <div>
             <h4 className="font-display font-semibold mb-6">Services</h4>
             <ul className="space-y-3">
-              {footerLinks.services.map((link) => (
-                <li key={link.label}>
+              {services.map((service) => (
+                <li key={service.id}>
                   <Link
-                    to={link.path}
+                    href={`/services#service-${service.id}`}
+                    onClick={() => {
+                      if (window.location.pathname === '/services') {
+                        window.dispatchEvent(
+                          new CustomEvent('service-navigation', {
+                            detail: service.id,
+                          }),
+                        );
+                      }
+                    }}
                     className="text-dark-400 hover:text-white transition-colors duration-300 text-sm"
                   >
-                    {link.label}
+                    {service.title}
                   </Link>
                 </li>
               ))}

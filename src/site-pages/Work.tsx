@@ -1,19 +1,30 @@
+'use client';
+
 import { useMemo, useState, useEffect, useRef } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
-import { Play, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  Play,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  WandSparklesIcon,
+} from 'lucide-react';
 import {
   portfolioCategories,
   type FilterCategory,
   type PortfolioProject,
 } from '../data/portfolio';
 import { useContentStore } from '../store/useContentStore';
+import OptimizedImage from '../components/OptimizedImage';
 
 /* Hero backdrop — dark camera photo fading into the left-side text area */
 const HERO_IMAGE =
   'https://images.unsplash.com/photo-1551696802-4edf873edf29?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NTAxMTZ8MHwxfHNlYXJjaHw5fHxjYW1lcmElMjBibGFjayUyMGJhY2tncm91bmQlMjBwcm9kdWN0JTIwcGhvdG9ncmFwaHl8ZW58MHwwfHxibGFja3wxNzk2MDcyOTk0fDA&ixlib=rb-4.1.0&q=80&w=1080';
 
 export default function Work() {
+  const router = useRouter();
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -25,10 +36,10 @@ export default function Work() {
 
   /* Filter — initialized from ?category= so home-page "Explore
      Projects" links land on the matching tab; kept in sync after. */
-  const [searchParams, setSearchParams] = useSearchParams();
+  const searchParams = useSearchParams();
 
   const categoryFromParams = (): FilterCategory => {
-    const param = searchParams.get('category');
+    const param = searchParams?.get('category');
     return param && (portfolioCategories as readonly string[]).includes(param)
       ? (param as FilterCategory)
       : 'All Work';
@@ -44,7 +55,14 @@ export default function Work() {
 
   const handleCategoryChange = (cat: FilterCategory) => {
     setActiveCategory(cat);
-    setSearchParams(cat === 'All Work' ? {} : { category: cat }, { replace: true });
+    const nextParams = new URLSearchParams(searchParams?.toString());
+    if (cat === 'All Work') {
+      nextParams.delete('category');
+    } else {
+      nextParams.set('category', cat);
+    }
+    const query = nextParams.toString();
+    router.replace(query ? `/work?${query}` : '/work', { scroll: false });
   };
 
   /* Category row — horizontal scroll with prev/next arrows */
@@ -77,8 +95,16 @@ export default function Work() {
       activeCategory === 'All Work'
         ? projects
         : projects.filter((p) => p.category === activeCategory);
-    // Featured projects float to the top; data-file order is preserved otherwise.
-    return [...list].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
+    const getYear = (year: string) => {
+      const value = Number.parseInt(year, 10);
+      return Number.isNaN(value) ? Number.NEGATIVE_INFINITY : value;
+    };
+
+    return [...list].sort(
+      (a, b) =>
+        getYear(b.year) - getYear(a.year) ||
+        Number(!!b.featured) - Number(!!a.featured),
+    );
   }, [activeCategory, projects]);
 
   const projectCount = projects.length;
@@ -89,11 +115,14 @@ export default function Work() {
       <section ref={heroRef} className="relative overflow-hidden">
         <motion.div style={{ y }} className="absolute inset-0 bg-dark-950">
           <div className="absolute inset-0 diagonal-lines opacity-40" />
-          <img
+          <OptimizedImage
             src={HERO_IMAGE}
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-cover object-center brightness-125"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center brightness-125"
           />
           {/* Keep the left side solid so the headline stays legible */}
           <div className="absolute inset-0 bg-gradient-to-r from-dark-950 from-35% via-dark-950/60 to-transparent" />
@@ -212,9 +241,55 @@ export default function Work() {
           </motion.div>
 
           {filteredProjects.length === 0 && (
-            <p className="text-dark-400 dark:text-dark-500 text-center py-16">
-              No projects in this category yet.
-            </p>
+            <motion.div
+              key={activeCategory}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="relative isolate overflow-hidden rounded-3xl border border-gray-200 bg-white px-6 py-16 text-center shadow-sm dark:border-dark-700 dark:bg-dark-900 sm:px-12 sm:py-20"
+              aria-labelledby="empty-work-title"
+            >
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 diagonal-lines opacity-30"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-accent/10 blur-3xl"
+              />
+              <div className="relative mx-auto max-w-xl">
+                <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-gray-200 bg-gray-50 text-dark-900 dark:border-dark-700 dark:bg-dark-800 dark:text-white">
+                  <WandSparklesIcon size={26} strokeWidth={1.5} />
+                </div>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-dark-400 dark:text-dark-500">
+                  Coming soon
+                  {activeCategory !== 'All Work' && ` · ${activeCategory}`}
+                </p>
+                <h2
+                  id="empty-work-title"
+                  className="font-display text-2xl font-bold text-dark-900 dark:text-white sm:text-3xl"
+                >
+                 Something exciting is taking shape.
+                </h2>
+                <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-dark-500 dark:text-dark-400 sm:text-base">
+                  {activeCategory === 'All Work'
+                    ? "We're putting the finishing touches on our next project. Check back soon."
+                    : `We're preparing new projects for ${activeCategory}. Check back soon, or browse the rest of our portfolio.`}
+                </p>
+                {activeCategory !== 'All Work' && (
+                  <button
+                    type="button"
+                    onClick={() => handleCategoryChange('All Work')}
+                    className="group mt-8 inline-flex items-center gap-2 rounded-full bg-dark-900 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-dark-800 dark:bg-white dark:text-dark-900 dark:hover:bg-dark-100"
+                  >
+                    Browse all work
+                    <ArrowRight
+                      size={16}
+                      className="transition-transform group-hover:translate-x-1"
+                    />
+                  </button>
+                )}
+              </div>
+            </motion.div>
           )}
         </div>
       </section>
@@ -239,7 +314,7 @@ export default function Work() {
             transition={{ duration: 0.6, delay: 0.15 }}
           >
             <Link
-              to="/#contact"
+              href="/#contact"
               className="group inline-flex items-center gap-2 px-8 py-4 bg-white text-dark-900 rounded-full font-semibold hover:bg-white/90 transition-all duration-300 hover:shadow-2xl hover:shadow-white/10"
             >
               LET'S TALK
@@ -273,16 +348,18 @@ function ProjectCard({
       transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.3) }}
     >
       <Link
-        to={`/work/${project.id}`}
+        href={`/work/${project.id}`}
         className="group block rounded-2xl overflow-hidden bg-dark-900 transition-all duration-500 hover:shadow-2xl hover:shadow-dark-900/20 dark:hover:shadow-black/40"
       >
         {/* Full-bleed image with all info overlaid */}
         <div className="relative overflow-hidden aspect-video xl:aspect-[16/7]">
-          <img
+          <OptimizedImage
             src={project.thumbnail}
             alt={project.title}
+            fill
+            sizes="(min-width: 1280px) 50vw, (min-width: 640px) 50vw, 100vw"
             loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            className="object-cover transition-transform duration-700 group-hover:scale-105"
           />
 
           {/* Legibility gradient */}

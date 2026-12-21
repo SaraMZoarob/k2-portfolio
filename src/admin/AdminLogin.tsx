@@ -1,5 +1,8 @@
+'use client';
+
 import { useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ShieldCheck, Sun, Moon } from 'lucide-react';
 import { Button } from './ui';
@@ -15,7 +18,7 @@ import { getSupabaseClient } from '../lib/supabase';
  */
 
 export default function AdminLogin() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { isDark, toggle } = useThemeStore();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -53,7 +56,7 @@ export default function AdminLogin() {
           if (sessionError) {
             setError(sessionError.message);
           } else if (data.session) {
-            navigate('/admin/dashboard', { replace: true });
+            router.replace('/admin/dashboard');
           }
         })
         .catch((sessionError: unknown) => {
@@ -76,7 +79,7 @@ export default function AdminLogin() {
     return () => {
       active = false;
     };
-  }, [navigate]);
+  }, [router]);
 
   const handleGoogleSignIn = async () => {
     setError('');
@@ -86,10 +89,7 @@ export default function AdminLogin() {
       const { error: signInError } = await getSupabaseClient().auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: new URL(
-            `${import.meta.env.BASE_URL}admin/dashboard`,
-            window.location.origin
-          ).toString(),
+          redirectTo: new URL('/admin/dashboard', window.location.origin).toString(),
           queryParams: {
             prompt: 'select_account',
           },
@@ -134,7 +134,7 @@ export default function AdminLogin() {
         className="relative z-10 w-full max-w-md"
       >
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-2 justify-center mb-8 group">
+        <Link href="/" className="flex items-center gap-2 justify-center mb-8 group">
           <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
             <span className="text-dark-900 font-display font-bold text-sm">o</span>
           </div>
@@ -180,7 +180,7 @@ export default function AdminLogin() {
         </div>
 
         <Link
-          to="/"
+          href="/"
           className="flex items-center justify-center gap-1.5 text-sm text-white/40 hover:text-white transition-colors mt-6"
         >
           <ArrowLeft size={14} />

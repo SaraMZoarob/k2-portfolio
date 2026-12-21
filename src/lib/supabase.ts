@@ -3,12 +3,12 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 let client: SupabaseClient | undefined;
 
 export function getSupabaseClient(): SupabaseClient {
-  const url = import.meta.env.VITE_SUPABASE_URL;
-  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!url || !anonKey) {
     throw new Error(
-      'Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local, then restart the dev server.'
+      'Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local, then restart the dev server.'
     );
   }
 
@@ -25,7 +25,7 @@ export async function uploadPortfolioImage(file: File): Promise<string> {
   }
 
   const bucket =
-    import.meta.env.VITE_SUPABASE_STORAGE_BUCKET?.trim() || 'portfolio-images';
+    process.env.NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET?.trim() || 'portfolio-images';
   const extension = file.name.match(/\.([a-z0-9]{1,8})$/i)?.[1]?.toLowerCase() || 'img';
   const path = `uploads/${crypto.randomUUID()}.${extension}`;
   const storage = getSupabaseClient().storage.from(bucket);

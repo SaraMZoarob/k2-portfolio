@@ -1,4 +1,5 @@
 import { useContentStore } from '../store/useContentStore';
+import OptimizedImage from './OptimizedImage';
 
 export default function ClientLogoCarousel() {
   const logos = useContentStore((state) => state.clientLogos);
@@ -15,11 +16,13 @@ export default function ClientLogoCarousel() {
           key={`${duplicate ? 'duplicate-' : ''}${logo.id}`}
           className="flex h-24 w-48 shrink-0 items-center justify-center px-3 sm:w-56"
         >
-          <img
+          <OptimizedImage
             src={logo.imageUrl}
             alt={duplicate ? '' : logo.name}
+            width={224}
+            height={80}
+            sizes="224px"
             loading="lazy"
-            decoding="async"
             className="max-h-20 max-w-full object-contain grayscale opacity-60 transition duration-300 hover:grayscale-0 hover:opacity-100 dark:brightness-0 dark:invert"
           />
         </div>

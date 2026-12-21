@@ -1,4 +1,6 @@
-import { useParams, Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -11,13 +13,14 @@ import {
   Play,
   X,
 } from 'lucide-react';
+import OptimizedImage from '../components/OptimizedImage';
 import {
   type MediaVideo,
 } from '../data/portfolio';
 import { useContentStore } from '../store/useContentStore';
 
-export default function WorkDetail() {
-  const { id } = useParams<{ id: string }>();
+export default function WorkDetail({ projectId }: { projectId: string }) {
+  const id = projectId;
   // Projects are managed from /admin/dashboard/work
   const projects = useContentStore((s) => s.projects);
   const project = projects.find((p) => p.id === id);
@@ -92,7 +95,7 @@ export default function WorkDetail() {
           </h1>
           <p className="text-dark-500 mb-8">The project you're looking for doesn't exist.</p>
           <Link
-            to="/work"
+            href="/work"
             className="inline-flex items-center gap-2 px-6 py-3 bg-dark-900 dark:bg-white text-white dark:text-dark-900 rounded-full font-semibold"
           >
             <ArrowLeft size={18} />
@@ -134,10 +137,13 @@ export default function WorkDetail() {
               aria-label={`Expand ${project.title} cover image`}
               className="group relative h-full w-full cursor-zoom-in"
             >
-              <img
+              <OptimizedImage
                 src={project.thumbnail}
                 alt={project.title}
-                className="h-full w-full object-cover"
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover"
               />
               <span className="absolute bottom-6 right-6 rounded-full bg-black/50 p-3 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                 <Maximize2 size={18} />
@@ -158,7 +164,7 @@ export default function WorkDetail() {
             className="mb-8"
           >
             <Link
-              to="/work"
+              href="/work"
               className="inline-flex items-center gap-2 text-white/60 hover:text-white transition-colors duration-300 text-sm"
             >
               <ArrowLeft size={16} />
@@ -343,11 +349,13 @@ export default function WorkDetail() {
                       aria-label={`Expand ${project.title} image ${i + 1}`}
                       className="group relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-2xl bg-gray-100 dark:bg-dark-900"
                     >
-                      <img
+                      <OptimizedImage
                         src={src}
                         alt={`${project.title} — ${i + 1}`}
+                        fill
+                        sizes="(min-width: 1024px) 33vw, 50vw"
                         loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                       />
                       <span className="absolute bottom-3 right-3 rounded-full bg-black/50 p-2 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                         <Maximize2 size={16} />
@@ -385,11 +393,13 @@ export default function WorkDetail() {
                       aria-label={`Expand ${project.title} behind-the-scenes image ${i + 1}`}
                       className="group relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-2xl bg-gray-100 dark:bg-dark-900"
                     >
-                      <img
+                      <OptimizedImage
                         src={src}
                         alt={`${project.title} — behind the scenes ${i + 1}`}
+                        fill
+                        sizes="(min-width: 1024px) 33vw, 50vw"
                         loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                       />
                       <span className="absolute bottom-3 right-3 rounded-full bg-black/50 p-2 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                         <Maximize2 size={16} />
@@ -437,7 +447,7 @@ export default function WorkDetail() {
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="grid md:grid-cols-2 gap-8">
             <Link
-              to={`/work/${prevProject.id}`}
+              href={`/work/${prevProject.id}`}
               className="group flex items-center gap-6 p-6 bg-white dark:bg-dark-800 rounded-2xl hover:shadow-xl transition-all duration-300"
             >
               <div className="w-12 h-12 rounded-full border border-gray-200 dark:border-dark-600 flex items-center justify-center flex-shrink-0 group-hover:border-dark-900 dark:group-hover:border-white transition-colors duration-300">
@@ -457,7 +467,7 @@ export default function WorkDetail() {
             </Link>
 
             <Link
-              to={`/work/${nextProject.id}`}
+              href={`/work/${nextProject.id}`}
               className="group flex items-center justify-end gap-6 p-6 bg-white dark:bg-dark-800 rounded-2xl hover:shadow-xl transition-all duration-300"
             >
               <div className="text-right">
@@ -520,9 +530,12 @@ export default function WorkDetail() {
             </>
           )}
           <figure className="flex max-h-full max-w-full flex-col items-center gap-3">
-            <img
+            <OptimizedImage
               src={activeImage.src}
               alt={activeImage.alt}
+              width={1600}
+              height={1200}
+              sizes="90vw"
               className="max-h-[calc(100vh-7rem)] max-w-full object-contain"
             />
             {projectImages.length > 1 && (

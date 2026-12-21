@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { Play, ArrowRight, Clock } from 'lucide-react';
 import { useContentStore } from '../store/useContentStore';
+import OptimizedImage from './OptimizedImage';
 
 /* The two selected projects shown on the landing page — the first
    `featured: true` entries (managed from /admin/dashboard/work). */
@@ -44,7 +45,7 @@ export default function FeaturedWork() {
             transition={{ duration: 0.6, delay: 0.2 }}
           >
             <Link
-              to="/work"
+              href="/work"
               className="group inline-flex items-center gap-2 px-6 py-3 rounded-full border border-gray-200 dark:border-dark-700 bg-white dark:bg-dark-800 text-sm font-semibold text-dark-900 dark:text-white shadow-sm hover:shadow-md transition-all duration-300"
             >
               View All Work
@@ -67,14 +68,16 @@ export default function FeaturedWork() {
               transition={{ duration: 0.6, delay: 0.1 + i * 0.15 }}
             >
               <Link
-                to={`/work/${project.id}`}
+                href={`/work/${project.id}`}
                 className="group block relative rounded-2xl overflow-hidden aspect-[16/10] bg-dark-950"
               >
                 {/* Thumbnail */}
-                <img
+                <OptimizedImage
                   src={project.thumbnail}
                   alt={project.title}
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  fill
+                  sizes="(min-width: 640px) 50vw, 100vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
                 />
                 {/* Legibility gradient */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/25" />

@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Building2, Plus, Trash2 } from 'lucide-react';
 import {
